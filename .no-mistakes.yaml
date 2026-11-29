@@ -1,0 +1,16 @@
+# Settings for the no-mistakes gate: https://kunchenguid.github.io/no-mistakes/reference/repo-config/
+# The gate reads commands and instructions from main only, so a change to them applies after it merges.
+
+commands:
+  # The rules. GitHub Actions runs the full UI suite on every pull request.
+  test: "cd Core && swift test"
+
+commit:
+  fix_message: "{{.Summary}}"
+  trailers: []
+
+test:
+  instructions: |
+    The UI suite takes over ten minutes and GitHub Actions runs all of it on every pull request, so do not run the whole suite locally.
+    When a change touches App, Shared, Widget or UITests, run `xcodegen generate`, then only the UI tests that cover it: `xcodebuild test -project Alarming.xcodeproj -scheme Alarming -destination 'platform=iOS Simulator,name=iPhone 18 Pro' -only-testing:AlarmingUITests/AlarmingUITests/<test name>`.
+    UI tests run with `-uiTesting`, which swaps AlarmKit for a stand-in. Never run anything on a paired iPhone, because that sets real alarms.

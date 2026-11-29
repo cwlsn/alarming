@@ -80,6 +80,8 @@ Check these by hand on a phone before a release:
 - The Live Activity counts down while snoozing, and **End** cancels the snooze.
 - The Home Screen and Lock Screen widgets follow a change, and the Control Center button opens the app.
 
+Changes reach GitHub through [no-mistakes](https://github.com/kunchenguid/no-mistakes), which reviews and tests each branch before opening its pull request. Run `no-mistakes init` once, then `git push no-mistakes <branch>`. Its settings are in `.no-mistakes.yaml`.
+
 After a change to how the app looks, run `Scripts/screenshots.sh` to refresh the logo and screenshots in this README. It runs the UI tests on a fresh simulator with a clean status bar and keeps the screens they capture.
 
 ## How it is laid out
