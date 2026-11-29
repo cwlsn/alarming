@@ -73,7 +73,7 @@ xcodebuild test -project Alarming.xcodeproj -scheme Alarming -destination 'platf
 swiftlint lint --strict
 ```
 
-Lint needs `brew install swiftlint`. Its rules are in `.swiftlint.yml`, and no file may pass 1,000 lines.
+Lint needs SwiftLint (`brew install swiftlint`). CI uses version 0.65.1, so another version may disagree with it. The rules are in `.swiftlint.yml`, and no file may pass 1,000 lines.
 
 `Core` tests cover the rules: snooze lengths, scheduling, clock changes, storage, typed entries and what the widget shows. The UI tests drive the app against a stand-in for AlarmKit (the iOS 27 simulator refuses alarm permission), so they never set a real alarm.
 
@@ -83,9 +83,13 @@ Check these by hand on a phone before a release:
 - The Live Activity counts down while snoozing, and **End** cancels the snooze.
 - The Home Screen and Lock Screen widgets follow a change, and the Control Center button opens the app.
 
-Changes reach GitHub through [no-mistakes](https://github.com/kunchenguid/no-mistakes), which reviews and tests each branch before opening its pull request. Run `no-mistakes init` once, then `git push no-mistakes <branch>`. Its settings are in `.no-mistakes.yaml`.
-
 After a change to how the app looks, run `Scripts/screenshots.sh` to refresh the logo and screenshots in this README. It runs the UI tests on a fresh simulator with a clean status bar and keeps the screens they capture.
+
+## Contributing
+
+Changes reach GitHub through [no-mistakes](https://github.com/kunchenguid/no-mistakes), which reviews and tests each branch before opening its pull request. Install it, run `no-mistakes init` once, then `git push no-mistakes <branch>`. From a fork, keep `origin` pointed at this repository and run `no-mistakes init --fork-url <your fork>` instead. Its settings are in `.no-mistakes.yaml`.
+
+GitHub Actions runs Lint, Core tests and UI tests on every pull request. A change to only Markdown, `docs` or the license skips the two macOS jobs.
 
 ## How it is laid out
 
@@ -95,6 +99,8 @@ After a change to how the app looks, run `Scripts/screenshots.sh` to refresh the
 | `App` | SwiftUI screens |
 | `Shared` | Built into the app and the widget extension: AlarmKit client, alarm buttons, shared colors and symbol |
 | `Widget` | Live Activity, widgets and Control Center button |
+| `Resources` | App icon, accent color and the eight tones |
+| `Config` | Build settings. `Local.xcconfig` sets your own team and bundle prefix. |
 | `UITests` | UI tests, run with `-uiTesting` |
 | `Scripts` | Generate the icon, the symbol, the tones and the README images. Each file's first lines show how to run it. |
 | `docs` | README images, and [what AlarmKit does on a real phone](docs/alarmkit-findings.md) |
