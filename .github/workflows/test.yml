@@ -30,8 +30,38 @@ jobs:
       - name: Run SwiftLint
         run: swiftlint lint --strict --reporter github-actions-logging
 
+  # The macOS jobs are slow and billed by the minute, so a change to only docs, Markdown or the license skips them.
+  # They are skipped rather than left out, so a pull request still reports every check.
+  # If this job fails, everything runs.
+  changes:
+    name: Changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      code: ${{ steps.diff.outputs.code }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - id: diff
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          # Without a base to compare against, such as a manual run or a new branch, everything runs.
+          if [ -z "$BASE" ] || ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then
+            code=true
+          elif grep -qvE '^docs/|^LICENSE$|\.md$' <<< "$(git diff --name-only "$BASE" HEAD)"; then
+            code=true
+          else
+            code=false
+          fi
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          echo "Code changed: $code"
+
   core:
     name: Core tests
+    needs: changes
+    if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.code == 'true') }}
     runs-on: xcode-27
     timeout-minutes: 15
     steps:
@@ -44,6 +74,8 @@ jobs:
 
   ui:
     name: UI tests
+    needs: changes
+    if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.code == 'true') }}
     runs-on: xcode-27
     timeout-minutes: 45
     steps:
