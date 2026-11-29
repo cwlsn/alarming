@@ -356,7 +356,8 @@ private struct AlarmRow: View {
 
     private var bar: LinearGradient {
         let sky = SkyPalette(minuteOfDay: alarm.hour * 60 + alarm.minute)
-        return LinearGradient(colors: [Color(sky.middle), Color(sky.horizon)].map { $0.mix(with: .white, by: 0.3) }, startPoint: .top, endPoint: .bottom)
+        let colors = [Color(sky.middle), Color(sky.horizon)].map { $0.mix(with: .white, by: 0.3) }
+        return LinearGradient(colors: colors, startPoint: .top, endPoint: .bottom)
     }
 
     private var snooze: some View {

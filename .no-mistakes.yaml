@@ -4,6 +4,7 @@
 commands:
   # The rules. GitHub Actions runs the full UI suite on every pull request.
   test: "cd Core && swift test"
+  lint: "swiftlint lint --strict --quiet"
 
 commit:
   fix_message: "{{.Summary}}"

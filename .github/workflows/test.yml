@@ -20,6 +20,16 @@ env:
   IOS_VERSION: "27.2"
 
 jobs:
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    container: ghcr.io/realm/swiftlint:0.65.1
+    steps:
+      - uses: actions/checkout@v7
+      - name: Run SwiftLint
+        run: swiftlint lint --strict --reporter github-actions-logging
+
   core:
     name: Core tests
     runs-on: xcode-27

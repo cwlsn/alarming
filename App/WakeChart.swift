@@ -40,7 +40,9 @@ struct WakeChart: View {
                 // Axis labels take the plot's room at the largest sizes.
                 .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel(isOpen ? "Snoozes without a limit" : "Rings at " + points.map { ClockText.string($0.date) }.joined(separator: ", "))
+                .accessibilityLabel(isOpen
+                    ? "Snoozes without a limit"
+                    : "Rings at " + points.map { ClockText.string($0.date) }.joined(separator: ", "))
                 .accessibilityIdentifier("wake-chart")
         }
         .sensoryFeedback(.selection, trigger: focus?.id)

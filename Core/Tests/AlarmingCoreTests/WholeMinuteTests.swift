@@ -33,7 +33,8 @@ import Testing
     func timesAreShownWithoutSeconds(locale: String) throws {
         let zone = TimeZone(identifier: "America/New_York")!
         for offset in [0, 1, 30, 59, 45_296] {
-            let text = ClockText.string(Date(timeIntervalSince1970: 1_795_600_800 + Double(offset)), locale: Locale(identifier: locale), timeZone: zone)
+            let date = Date(timeIntervalSince1970: 1_795_600_800 + Double(offset))
+            let text = ClockText.string(date, locale: Locale(identifier: locale), timeZone: zone)
             #expect(text.matches(of: /\d+/).count == 2, "\(text)")
         }
     }

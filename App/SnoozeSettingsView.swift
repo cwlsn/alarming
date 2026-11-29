@@ -14,7 +14,8 @@ struct SnoozeSettingsView: View {
             result
             choices("Snooze", Kind.allCases, selection: kind) { $0.rawValue }
             if policy.isEnabled {
-                OptionRow(title: "First snooze", options: [15, 10], value: $policy.firstMinutes, range: 1...30, optionText: { "\($0) min" }) { "\($0) min" }
+                OptionRow(title: "First snooze", options: [15, 10], value: $policy.firstMinutes, range: 1...30,
+                          optionText: { "\($0) min" }, text: { "\($0) min" })
                 switch policy.style {
                 case .constant: EmptyView()
                 case .subtract(let minutes):
