@@ -1,0 +1,2 @@
+# Apple's symbol template lines and each tone's notes stay on one line each.
+disabled_rules: [line_length]

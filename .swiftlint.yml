@@ -1,0 +1,26 @@
+# Run: swiftlint lint --strict
+included: [App, Core/Sources, Core/Tests, Scripts, Shared, UITests, Widget]
+
+disabled_rules:
+  # file_length below is the size guardrail. Per-type and per-function limits would force
+  # QuickEntry.parse, one well-tested tokenizer, and the UI test class apart for no gain.
+  - cyclomatic_complexity
+  - function_body_length
+  - type_body_length
+  # Small labeled tuples are used on purpose, such as a weekday with its letter and name.
+  - large_tuple
+  # Encoded JSON is always UTF-8, so the non-failable String(decoding:as:) is correct.
+  - optional_data_string_conversion
+  # Formatting, not a guardrail. The code uses both styles.
+  - trailing_comma
+
+# Short names such as x, y and t are clearer in drawing and math code.
+identifier_name:
+  min_length: 1
+
+line_length: 150
+
+# A file that grows past this is doing too much. Split it before it lands.
+file_length:
+  warning: 1000
+  error: 1000

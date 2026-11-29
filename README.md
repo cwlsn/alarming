@@ -70,7 +70,10 @@ A free developer account works, with Apple's limit of three such apps on one pho
 ```sh
 cd Core && swift test
 xcodebuild test -project Alarming.xcodeproj -scheme Alarming -destination 'platform=iOS Simulator,name=iPhone 18 Pro'
+swiftlint lint --strict
 ```
+
+Lint needs `brew install swiftlint`. Its rules are in `.swiftlint.yml`, and no file may pass 1,000 lines.
 
 `Core` tests cover the rules: snooze lengths, scheduling, clock changes, storage, typed entries and what the widget shows. The UI tests drive the app against a stand-in for AlarmKit (the iOS 27 simulator refuses alarm permission), so they never set a real alarm.
 

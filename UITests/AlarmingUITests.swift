@@ -116,8 +116,9 @@ final class AlarmingUITests: XCTestCase {
         // Choosing new days does, and swiping the sheet away saves.
         openRow("Gym")
         app.buttons["Weekdays"].tap()
+        let bottom = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.95))
         app.navigationBars.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.02))
-            .press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.95)), withVelocity: .fast, thenHoldForDuration: 0)
+            .press(forDuration: 0.05, thenDragTo: bottom, withVelocity: .fast, thenHoldForDuration: 0)
         expectation(for: NSPredicate(format: "label CONTAINS 'Weekdays'"), evaluatedWith: row)
         waitForExpectations(timeout: Self.wait)
         XCTAssertEqual(app.switches["Gym on"].value as? String, "1")
@@ -134,7 +135,8 @@ final class AlarmingUITests: XCTestCase {
         field.typeText("gym")
         XCTAssertTrue(app.staticTexts["Add a time, like 7:30 or in 20m"].exists)
         field.typeText(" 7:30am weekdays")
-        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'gym · Weekdays'")).firstMatch.waitForExistence(timeout: Self.wait))
+        let summary = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'gym · Weekdays'")).firstMatch
+        XCTAssertTrue(summary.waitForExistence(timeout: Self.wait))
         capture("4-quick")
         field.typeText("\n")
         let row = app.buttons["alarm-row"]
@@ -290,7 +292,8 @@ final class AlarmingUITests: XCTestCase {
         XCTAssertTrue(field.waitForExistence(timeout: Self.wait))
         focus(field)
         field.typeText("in 20m nap")
-        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'nap · One-time'")).firstMatch.waitForExistence(timeout: Self.wait))
+        let summary = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'nap · One-time'")).firstMatch
+        XCTAssertTrue(summary.waitForExistence(timeout: Self.wait))
         field.typeText("\n")
         let row = app.buttons["alarm-row"]
         XCTAssertTrue(row.waitForExistence(timeout: Self.wait))
