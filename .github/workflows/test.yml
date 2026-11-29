@@ -32,6 +32,7 @@ jobs:
 
   # The macOS jobs are slow and billed by the minute, so a change to only docs, Markdown or the license skips them.
   # They are skipped rather than left out, so a pull request still reports every check.
+  # If this job fails, everything runs.
   changes:
     name: Changes
     runs-on: ubuntu-latest
@@ -60,7 +61,7 @@ jobs:
   core:
     name: Core tests
     needs: changes
-    if: needs.changes.outputs.code == 'true'
+    if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.code == 'true') }}
     runs-on: xcode-27
     timeout-minutes: 15
     steps:
@@ -74,7 +75,7 @@ jobs:
   ui:
     name: UI tests
     needs: changes
-    if: needs.changes.outputs.code == 'true'
+    if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.code == 'true') }}
     runs-on: xcode-27
     timeout-minutes: 45
     steps:
