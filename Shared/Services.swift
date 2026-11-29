@@ -53,7 +53,7 @@ enum Services {
         do {
             if try UpcomingAlarmsFile.shared?.publish(alarms) == true { WidgetCenter.shared.reloadTimelines(ofKind: NextAlarmKind.name) }
         } catch {
-            Logger(subsystem: "com.cwlsn.alarming", category: "widget").error("Publish failed: \(error, privacy: .public)")
+            Logger(category: "widget").error("Publish failed: \(error, privacy: .public)")
         }
     }
 
@@ -65,6 +65,13 @@ enum Services {
 }
 
 enum NextAlarmKind { static let name = "NextAlarm" }
+
+extension Logger {
+    /// Logs under the running bundle's identifier, so builds with another `BUNDLE_PREFIX` log under their own.
+    init(category: String) {
+        self.init(subsystem: Bundle.main.bundleIdentifier ?? "Alarming", category: category)
+    }
+}
 
 extension UpcomingAlarmsFile {
     /// In the container the app and its widget share.

@@ -3,7 +3,7 @@ import AppIntents
 import Foundation
 import OSLog
 
-private let logger = Logger(subsystem: "com.cwlsn.alarming", category: "intents")
+private let logger = Logger(category: "intents")
 
 struct SnoozeIntent: LiveActivityIntent {
     static let title: LocalizedStringResource = "Snooze"
