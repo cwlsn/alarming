@@ -45,10 +45,15 @@ struct TonePicker: View {
             .pickerStyle(.inline)
             .labelsHidden()
         } label: {
-            Chip(isSelected: false) {
+            HStack(spacing: 6) {
                 Text(Tone.name(for: tone)).lineLimit(1).minimumScaleFactor(0.7)
                 Image(systemName: "chevron.up.chevron.down").imageScale(.small).foregroundStyle(Color.quiet)
             }
+            .font(.subheadline.weight(.medium))
+            .foregroundStyle(Color.primary)
+            // Bare, like a menu in a Settings row: glass on the card's glass drew a dark rim.
+            .frame(minHeight: 44)
+            .contentShape(.rect)
         }
         .accessibilityLabel("Sound")
         .accessibilityValue(Tone.name(for: tone))

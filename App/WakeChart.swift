@@ -78,8 +78,6 @@ struct WakeChart: View {
                         Circle()
                             .fill(Color.accentText)
                             .frame(width: 9)
-                            .padding(2)
-                            .background(Color.canvas, in: .circle)
                     }
             }
         }

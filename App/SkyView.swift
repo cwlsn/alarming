@@ -3,14 +3,14 @@ import SwiftUI
 
 extension Color {
     /// Readable as small text in both appearances.
-    static let accentText = Color(uiColor: UIColor {
-        $0.userInterfaceStyle == .dark ? UIColor(red: 0.45, green: 0.68, blue: 1, alpha: 1) : UIColor(red: 0.10, green: 0.33, blue: 0.82, alpha: 1)
-    })
+    static let accentText = Color(uiColor: .accentText)
     static let canvas = Color(uiColor: UIColor {
         $0.userInterfaceStyle == .dark ? UIColor(white: 0.04, alpha: 1) : UIColor(white: 0.99, alpha: 1)
     })
     /// Neutral fill for chips and fields.
     static let chip = Color.primary.opacity(0.06)
+    /// The secondary highlight: a chosen chip or segment, washed in the accent, with its text in `accentText`.
+    static let accentTint = Color(uiColor: .accentTint)
     static let hairline = Color.primary.opacity(0.10)
     /// Secondary text with at least 4.5:1 contrast on the canvas.
     static let quiet = Color(uiColor: UIColor {
@@ -20,8 +20,22 @@ extension Color {
     private static let azure = Color(red: 0.05, green: 0.47, blue: 0.74)
 
     /// Night to morning blue. Dark enough throughout for white text.
+    /// The primary highlight: morning blue through the accent into dusk. Every stop keeps white text at 4.5:1.
+    static let accentGradient = LinearGradient(colors: [azure, accentFill, dusk],
+                                               startPoint: .topLeading, endPoint: .bottomTrailing)
+
     static func dawn(_ t: Double) -> Color {
         t < 0.5 ? dusk.mix(with: accentFill, by: t * 2) : accentFill.mix(with: azure, by: t * 2 - 1)
+    }
+}
+
+extension UIColor {
+    /// Also tints the chosen segment of every segmented control, through its appearance.
+    static let accentTint = UIColor {
+        UIColor(red: 0.15, green: 0.39, blue: 0.92, alpha: $0.userInterfaceStyle == .dark ? 0.38 : 0.18)
+    }
+    static let accentText = UIColor {
+        $0.userInterfaceStyle == .dark ? UIColor(red: 0.45, green: 0.68, blue: 1, alpha: 1) : UIColor(red: 0.10, green: 0.33, blue: 0.82, alpha: 1)
     }
 }
 
@@ -84,6 +98,48 @@ private struct Stars: View {
             }
         }
     }
+}
+
+/// A soft sky fading down from the top of the screen. With nothing else on screen it reaches further, with more stars.
+struct SkyBackdrop: View {
+    let minute: Int
+    var isFull = false
+    @Environment(\.colorScheme) private var colorScheme
+
+    var body: some View {
+        Group {
+            if colorScheme == .dark {
+                LivingSky(minute: minute, starryNight: isFull).opacity(isFull ? 0.85 : 0.6)
+            } else {
+                // Night colors look gray on white, so light mode keeps a soft morning.
+                LinearGradient(colors: [.dusk.opacity(0.22), .accentFill.opacity(0.12), .cyan.opacity(0.16)],
+                               startPoint: .leading, endPoint: .trailing)
+            }
+        }
+        .mask(LinearGradient(stops: [.init(color: .black, location: 0), .init(color: .black, location: isFull ? 0.35 : 0),
+                                     .init(color: .clear, location: isFull ? 0.95 : 0.5)],
+                             startPoint: .top, endPoint: .bottom))
+        .ignoresSafeArea()
+    }
+}
+
+/// A pane of glass over the sky, shared by alarm cards and the editor's sections.
+struct GlassPanel: ViewModifier {
+    static let shape = RoundedRectangle(cornerRadius: 26, style: .continuous)
+    /// Chips inside keep a 10 point corner, so their curves follow the panel's.
+    static let inset: CGFloat = 16
+
+    func body(content: Content) -> some View {
+        content
+            .padding(Self.inset)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            // Behind the content rather than around it: wrapped in glass, the Sound menu hides its choices from UI tests.
+            .background { Color.clear.glassEffect(.regular, in: Self.shape) }
+    }
+}
+
+extension View {
+    func glassPanel() -> some View { modifier(GlassPanel()) }
 }
 
 /// Snoozes as bars sized by how long each lasts.

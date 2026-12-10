@@ -34,37 +34,50 @@ struct AlarmEditorView: View {
             ScrollView {
                 VStack(spacing: 0) {
                     wheel
-                    VStack(spacing: 26) {
+                    // Each part sits on its own pane of glass, like the alarms in the list.
+                    VStack(spacing: 12) {
                         DayPicker(days: $draft.days, isOneTime: $draft.isOneTime)
-                        Divider()
+                            .glassPanel()
                         TonePicker(tone: $draft.tone)
-                        Divider()
-                        if draft.isOneTime {
-                            Label("Rings once without snooze, then disappears when you stop it.", image: "Poof")
-                                .font(.subheadline)
-                                .foregroundStyle(Color.quiet)
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                                .transition(.opacity)
-                        } else {
-                            SnoozeSettingsView(policy: $draft.snooze, start: draft.nextOccurrence(after: .now) ?? .now)
-                                .transition(.opacity)
+                            .padding(.vertical, -6)
+                            .glassPanel()
+                        Group {
+                            if draft.isOneTime {
+                                Label("When stopped, this alarm will self destruct.", image: "Poof")
+                                    .font(.body)
+                                    .imageScale(.large)
+                                    .foregroundStyle(Color.quiet)
+                            } else {
+                                SnoozeSettingsView(policy: $draft.snooze, start: draft.nextOccurrence(after: .now) ?? .now)
+                            }
                         }
+                        .glassPanel()
                         if !isNew {
-                            Divider()
-                            Button("Delete alarm", role: .destructive, action: delete)
-                                .font(.subheadline.weight(.medium))
-                                .foregroundStyle(.red)
-                                .frame(maxWidth: .infinity, minHeight: 44)
+                            Button(role: .destructive, action: delete) {
+                                Text("Delete alarm").frame(maxWidth: .infinity, minHeight: 50)
+                            }
+                            .font(.headline)
+                            .foregroundStyle(.red)
+                            .buttonStyle(.glass)
+                            .buttonBorderShape(.capsule)
+                            .padding(.top, 8)
                         }
                     }
-                    .padding(.horizontal, 24)
+                    .padding(.horizontal, 16)
                     .padding(.bottom, 40)
                 }
             }
-            .background(Color.canvas.ignoresSafeArea())
+            // Something under the glass for it to catch, in the sky of the chosen time.
+            .background {
+                ZStack {
+                    Color.canvas.ignoresSafeArea()
+                    SkyBackdrop(minute: draft.hour * 60 + draft.minute)
+                }
+            }
             .safeAreaBar(edge: .bottom) { if isNew { addBar } }
             .animation(.smooth(duration: 0.3), value: draft.isOneTime)
             .scrollDismissesKeyboard(.interactively)
+            .scrollEdgeEffectStyle(.soft, for: .top)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { toolbar }
             .disabled(isSaving)
@@ -157,15 +170,9 @@ struct AlarmEditorView: View {
             .multilineTextAlignment(.center)
             .padding(.horizontal, 24)
             .padding(.top, 8)
-            .padding(.bottom, 28)
+            .padding(.bottom, 20)
         }
         .frame(maxWidth: .infinity)
-        .background {
-            LivingSky(minute: draft.hour * 60 + draft.minute)
-                .opacity(0.30)
-                .mask(LinearGradient(colors: [.black, .clear], startPoint: .top, endPoint: .bottom))
-                .padding(.top, -160)
-        }
     }
 
     private var time: Binding<Date> {
@@ -246,13 +253,9 @@ private struct DayPicker: View {
         VStack(alignment: .leading, spacing: 14) {
             DayRow(days: $days)
             ChipScroll {
-                Button { isOneTime.toggle() } label: {
-                    Chip(isSelected: isOneTime) {
-                        Image("Poof").accessibilityHidden(true)
-                        Text(AlarmDefinition.oneTimeName)
-                    }
-                }
-                .accessibilityAddTraits(isOneTime ? .isSelected : [])
+                Button { isOneTime.toggle() } label: { OneTimeChip(isSelected: isOneTime) }
+                    .accessibilityLabel(AlarmDefinition.oneTimeName)
+                    .accessibilityAddTraits(isOneTime ? .isSelected : [])
                 ForEach(presets, id: \.0) { chip($0, $1) }
                 ForEach(DayGroupStore.shared.groups) { group in
                     chip(group.title, group.days).accessibilityLabel(RepeatDays.summary(group.days))
@@ -277,14 +280,46 @@ private struct DayPicker: View {
     }
 }
 
-/// A row of chips that runs to the screen edges.
+/// A row of chips that runs to the edges of the glass panel it sits in, and is cut off there.
 struct ChipScroll<Content: View>: View {
     @ViewBuilder let content: Content
 
     var body: some View {
         ScrollView(.horizontal) { HStack(spacing: 8) { content } }
             .scrollIndicators(.hidden)
-            .scrollClipDisabled()
+            .contentMargins(.horizontal, GlassPanel.inset, for: .scrollContent)
+            // Chips fade out before the rim rather than being cut by it.
+            .mask {
+                HStack(spacing: 0) {
+                    LinearGradient(colors: [.clear, .black], startPoint: .leading, endPoint: .trailing).frame(width: GlassPanel.inset)
+                    Color.black
+                    LinearGradient(colors: [.black, .clear], startPoint: .leading, endPoint: .trailing).frame(width: GlassPanel.inset)
+                }
+            }
+            .padding(.horizontal, -GlassPanel.inset)
+    }
+}
+
+/// A small patch of midnight sky, like the app icon. Chosen, it lights up and its stars come out.
+private struct OneTimeChip: View {
+    let isSelected: Bool
+    private static let shape = RoundedRectangle(cornerRadius: 10, style: .continuous)
+
+    var body: some View {
+        Image("Poof")
+            .font(.system(size: 22, weight: .medium))
+            .foregroundStyle(.white.opacity(isSelected ? 1 : 0.6))
+            .frame(width: 54, height: 40)
+            .background {
+                // Dimming the sky itself would wash it out to gray on a light screen.
+                ZStack {
+                    SkyGradient(minute: 0)
+                    LivingSky(minute: 0).opacity(isSelected ? 1 : 0)
+                }
+            }
+            .clipShape(Self.shape)
+            .overlay { Self.shape.strokeBorder(.white.opacity(isSelected ? 0.55 : 0), lineWidth: 1.5) }
+            .contentShape(Self.shape)
     }
 }
 
@@ -298,11 +333,8 @@ struct Chip<Content: View>: View {
             .foregroundStyle(isSelected ? Color.accentText : Color.primary)
             .padding(.horizontal, 14)
             .frame(minHeight: 40)
-            .background(isSelected ? Color.accentFill.opacity(0.16) : Color.chip, in: .rect(cornerRadius: 10, style: .continuous))
-            .overlay {
-                RoundedRectangle(cornerRadius: 10, style: .continuous)
-                    .strokeBorder(isSelected ? Color.accentFill.opacity(0.6) : Color.hairline, lineWidth: 1)
-            }
+            // Borderless, like a segmented control, so chips sit in their glass rather than on it.
+            .background(isSelected ? Color.accentTint : Color.chip, in: .rect(cornerRadius: 10, style: .continuous))
             .contentShape(.rect)
     }
 }

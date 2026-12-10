@@ -272,7 +272,7 @@ final class AlarmingUITests: XCTestCase {
         setSeven()
         let oneTime = app.buttons["One-time"]
         select(oneTime)
-        XCTAssertTrue(app.staticTexts["Rings once without snooze, then disappears when you stop it."].waitForExistence(timeout: Self.wait))
+        XCTAssertTrue(app.staticTexts["When stopped, this alarm will self destruct."].waitForExistence(timeout: Self.wait))
         XCTAssertFalse(app.segmentedControls.buttons["Subtract"].exists)
         XCTAssertFalse(app.staticTexts["projected-wake"].exists)
         capture("L-one-time")

@@ -101,6 +101,8 @@ struct AlarmListView: View {
 
     private func deleteButton(_ alarm: AlarmDefinition) -> some View {
         Button("Delete", systemImage: "trash", role: .destructive) { run { try await model.delete(alarm.id) } }
+            // The app-wide blue tint would otherwise color it.
+            .tint(.red)
     }
 
     private var permissionBanner: some View {
@@ -324,29 +326,6 @@ private struct QuickEntryBar: View {
     }
 }
 
-/// A soft sky fading down from the top of the screen. With nothing else on screen it reaches further, with more stars.
-private struct SkyBackdrop: View {
-    let minute: Int
-    var isFull = false
-    @Environment(\.colorScheme) private var colorScheme
-
-    var body: some View {
-        Group {
-            if colorScheme == .dark {
-                LivingSky(minute: minute, starryNight: isFull).opacity(isFull ? 0.85 : 0.6)
-            } else {
-                // Night colors look gray on white, so light mode keeps a soft morning.
-                LinearGradient(colors: [.dusk.opacity(0.22), .accentFill.opacity(0.12), .cyan.opacity(0.16)],
-                               startPoint: .leading, endPoint: .trailing)
-            }
-        }
-        .mask(LinearGradient(stops: [.init(color: .black, location: 0), .init(color: .black, location: isFull ? 0.35 : 0),
-                                     .init(color: .clear, location: isFull ? 0.95 : 0.5)],
-                             startPoint: .top, endPoint: .bottom))
-        .ignoresSafeArea()
-    }
-}
-
 /// The header, a word of welcome and the quick-add field, centered under a starry sky.
 private struct EmptyAlarms<Entry: View>: View {
     let now: Date
@@ -383,7 +362,7 @@ private struct EmptyAlarms<Entry: View>: View {
 
 /// The pane of glass each alarm sits on, lit by its sky.
 private struct AlarmCard: ViewModifier {
-    static let shape = RoundedRectangle(cornerRadius: 26, style: .continuous)
+    static let shape = GlassPanel.shape
     let alarm: AlarmDefinition
     let isNext: Bool
 
