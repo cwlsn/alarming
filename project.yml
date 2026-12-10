@@ -27,6 +27,7 @@ targets:
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         NSAlarmKitUsageDescription: Alarming rings at the times you set, even in Silent mode or a Focus.
         NSSupportsLiveActivities: true
+        UIAppFonts: [ArbutusSlab-Regular.ttf]
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
     entitlements:

@@ -72,6 +72,7 @@ struct AlarmEditorView: View {
                 Button("OK") {}
             } message: { Text(errorMessage ?? "") }
         }
+        .pullToDismiss { dismiss() }
         .onDisappear { saveChanges() }
         .onChange(of: scenePhase) { _, phase in
             if phase == .background { saveChanges() }

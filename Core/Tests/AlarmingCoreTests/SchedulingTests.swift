@@ -228,3 +228,13 @@ private func tempURL() -> URL { URL.temporaryDirectory.appending(path: "alarming
     #expect(SnoozePolicy(limit: 2).summary == "Snooze 9m, up to 2x")
     #expect(SnoozePolicy(firstMinutes: 10, style: .multiply(.half), limit: 3).summary == "Snooze 10m, 5m, 3m")
 }
+
+@Test func countdowns() {
+    #expect(DurationText.countdown(minutes: 0) == "<1m")
+    #expect(DurationText.countdown(minutes: 1) == "1m")
+    #expect(DurationText.countdown(minutes: 59) == "59m")
+    #expect(DurationText.countdown(minutes: 60) == "1h")
+    #expect(DurationText.countdown(minutes: 349) == "5h 49m")
+    #expect(DurationText.countdown(minutes: 1440) == "1d")
+    #expect(DurationText.countdown(minutes: 1440 * 2 + 185) == "2d 3h")
+}

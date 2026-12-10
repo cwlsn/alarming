@@ -1,3 +1,4 @@
+import AlarmingCore
 import SwiftUI
 
 enum TimeText {
@@ -21,10 +22,20 @@ enum TimeText {
     }
 
     static func ringsIn(_ date: Date, now: Date) -> String {
-        // Rounded up so an alarm at the next minute never reads as zero.
-        let minutes = Int((date.timeIntervalSince(now) / 60).rounded(.up))
+        let minutes = minutesUntil(date, now: now)
         guard minutes > 1 else { return "Rings in under a minute" }
-        let duration = Duration.seconds(minutes * 60)
-        return "Rings in " + duration.formatted(.units(allowed: [.days, .hours, .minutes], width: .abbreviated))
+        return "Rings in " + Duration.seconds(minutes * 60).formatted(.units(allowed: [.days, .hours, .minutes], width: .abbreviated))
+    }
+
+    /// The time left alone, short enough to sit beside the app's name: "5h 52m".
+    static func countdown(to date: Date, now: Date) -> String {
+        let minutes = minutesUntil(date, now: now)
+        // As in ringsIn, a single minute left still reads as under one.
+        return DurationText.countdown(minutes: minutes > 1 ? minutes : 0)
+    }
+
+    /// Rounded up so an alarm at the next minute never reads as zero.
+    private static func minutesUntil(_ date: Date, now: Date) -> Int {
+        Int((date.timeIntervalSince(now) / 60).rounded(.up))
     }
 }

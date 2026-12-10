@@ -26,6 +26,10 @@
 	<string>Alarming rings at the times you set, even in Silent mode or a Focus.</string>
 	<key>NSSupportsLiveActivities</key>
 	<true/>
+	<key>UIAppFonts</key>
+	<array>
+		<string>ArbutusSlab-Regular.ttf</string>
+	</array>
 	<key>UILaunchScreen</key>
 	<dict/>
 	<key>UISupportedInterfaceOrientations</key>

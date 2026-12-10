@@ -28,6 +28,8 @@ extension Color {
 /// Slowly drifting sky, with stars at night.
 struct LivingSky: View {
     let minute: Int
+    /// More, larger and brighter stars, for a screen with little else on it.
+    var starryNight = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
@@ -51,7 +53,7 @@ struct LivingSky: View {
                             Color(sky.middle), Color(sky.middle), Color(sky.top),
                             Color(sky.middle), Color(sky.horizon), Color(sky.horizon),
                         ])
-                    Stars(time: reduceMotion ? 0 : time).opacity(sky.night)
+                    Stars(time: reduceMotion ? 0 : time, isBold: starryNight).opacity(sky.night)
                 }
             }
         }
@@ -62,17 +64,23 @@ struct LivingSky: View {
 
 private struct Stars: View {
     let time: TimeInterval
+    var isBold = false
 
     var body: some View {
         Canvas { context, size in
-            for index in 0..<36 {
+            for index in 0..<(isBold ? 90 : 36) {
                 // The golden ratio scatters points evenly without looking like a grid.
                 let x = (Double(index) * 0.618034).truncatingRemainder(dividingBy: 1) * size.width
                 let y = (Double(index) * 0.414214 + 0.1).truncatingRemainder(dividingBy: 1) * size.height
-                let radius = 0.6 + Double(index % 3) * 0.35
-                let twinkle = 0.35 + 0.25 * sin(time * (0.7 + Double(index % 5) * 0.25) + Double(index))
-                context.fill(Path(ellipseIn: CGRect(x: x, y: y, width: radius * 2, height: radius * 2)),
-                             with: .color(.white.opacity(twinkle)))
+                let radius = (0.6 + Double(index % 3) * 0.35) * (isBold ? 1.4 : 1)
+                let pace = 0.7 + Double(index % 5) * 0.25
+                let twinkle = isBold ? 0.6 + 0.35 * sin(time * pace + Double(index)) : 0.35 + 0.25 * sin(time * pace + Double(index))
+                let star = CGRect(x: x, y: y, width: radius * 2, height: radius * 2)
+                // A few bright ones get a soft halo.
+                if isBold, index.isMultiple(of: 9) {
+                    context.fill(Path(ellipseIn: star.insetBy(dx: -radius * 2.5, dy: -radius * 2.5)), with: .color(.white.opacity(twinkle * 0.15)))
+                }
+                context.fill(Path(ellipseIn: star), with: .color(.white.opacity(twinkle)))
             }
         }
     }
@@ -116,24 +124,35 @@ struct SnoozeLadder: View {
 
 /// An alarm clock with cat ears: the app icon, alive. The hands sweep into place.
 struct ClockMark: View {
+    var size: CGFloat = 160
+    /// Drawn in the text color with the hands cut out, so whatever is behind shows through them.
+    var knockout = false
     @State private var isSet = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
+        let fill = knockout ? Color.primary : Color.accentFill
+        // Drawn at 160 points and scaled, so the strokes keep their proportions.
         ZStack {
-            ear(-1)
-            ear(1)
-            Circle().fill(Color.accentFill).frame(width: 110)
-            hand(34).rotationEffect(.degrees(isSet ? 360 : 0))
-            hand(25).rotationEffect(.degrees(isSet ? 210 : 0))
+            ear(-1, fill)
+            ear(1, fill)
+            Circle().fill(fill).frame(width: 110)
+            Group {
+                hand(34).rotationEffect(.degrees(isSet ? 360 : 0))
+                hand(25).rotationEffect(.degrees(isSet ? 210 : 0))
+            }
+            .blendMode(knockout ? .destinationOut : .normal)
         }
+        .compositingGroup()
         .frame(width: 160, height: 160)
+        .scaleEffect(size / 160)
+        .frame(width: size, height: size)
         .animation(reduceMotion ? nil : .spring(duration: 1.1, bounce: 0.2), value: isSet)
         .onAppear { isSet = true }
         .accessibilityHidden(true)
     }
 
-    private func ear(_ side: CGFloat) -> some View {
+    private func ear(_ side: CGFloat, _ fill: Color) -> some View {
         let shape = Path { path in
             func point(_ degrees: Double, _ radius: CGFloat) -> CGPoint {
                 CGPoint(x: 80 + side * radius * cos(degrees * .pi / 180), y: 80 - radius * sin(degrees * .pi / 180))
@@ -142,8 +161,8 @@ struct ClockMark: View {
             path.closeSubpath()
         }
         return ZStack {
-            shape.fill(Color.accentFill)
-            shape.stroke(Color.accentFill, style: StrokeStyle(lineWidth: 9, lineCap: .round, lineJoin: .round))
+            shape.fill(fill)
+            shape.stroke(fill, style: StrokeStyle(lineWidth: 9, lineCap: .round, lineJoin: .round))
         }
     }
 
