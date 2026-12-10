@@ -99,7 +99,7 @@ GitHub Actions runs Lint, Core tests and UI tests on every pull request. A chang
 | `App` | SwiftUI screens |
 | `Shared` | Built into the app and the widget extension: AlarmKit client, alarm buttons, shared colors and symbol |
 | `Widget` | Live Activity, widgets and Control Center button |
-| `Resources` | App icon, accent color and the eight tones |
+| `Resources` | App icon, accent color, the eight tones and the Arbutus Slab title font (SIL Open Font License, in `Fonts/OFL.txt`) |
 | `Config` | Build settings. `Local.xcconfig` sets your own team and bundle prefix. |
 | `UITests` | UI tests, run with `-uiTesting` |
 | `Scripts` | Generate the icon, the symbol, the tones and the README images. Each file's first lines show how to run it. |

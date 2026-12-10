@@ -15,6 +15,7 @@ struct AlarmingApp: App {
                 .tint(Color.accentText)
                 .preferredColorScheme(Services.forcesDark ? .dark : nil)
                 .withoutAnimationsWhenUITesting()
+                .dismissesKeyboardOnTapOutside()
                 .task {
                     #if DEBUG
                     if Services.isSeeded { await Services.seed() }

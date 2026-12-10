@@ -21,8 +21,8 @@ struct AlarmListView: View {
         TimelineView(.everyMinute) { context in
             let now = max(context.date, .now)
             Group {
-                if model.alarms.isEmpty && !model.permissionDenied && !model.storageFailed {
-                    EmptyAlarms(minute: TimeText.minuteOfDay(now))
+                if isEmpty {
+                    EmptyAlarms(now: now) { entryBar(rimMinute: TimeText.minuteOfDay(now)) }
                 } else {
                     list(now: now)
                 }
@@ -32,7 +32,7 @@ struct AlarmListView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color.canvas.ignoresSafeArea())
         .safeAreaInset(edge: .bottom) {
-            QuickEntryBar(addSource: Self.addSource, zoom: zoom, create: create) { editing = Editing(alarm: blank(), isNew: true) }
+            if !isEmpty { entryBar(rimMinute: nil).padding(.bottom, 12) }
         }
         .animation(.smooth(duration: 0.35), value: model.alarms)
         .sheet(item: $editing) { editing in
@@ -44,6 +44,15 @@ struct AlarmListView: View {
             Button("OK") {}
         } message: { Text(errorMessage ?? "") }
         .sensoryFeedback(.success, trigger: savedCount)
+    }
+
+    private var isEmpty: Bool { model.alarms.isEmpty && !model.permissionDenied && !model.storageFailed }
+
+    /// Pinned under the list, or the centerpiece of the empty screen, lit like the next alarm.
+    private func entryBar(rimMinute: Int?) -> some View {
+        QuickEntryBar(addSource: Self.addSource, zoom: zoom, rimMinute: rimMinute, create: create) {
+            editing = Editing(alarm: blank(), isNew: true)
+        }
     }
 
     private func list(now: Date) -> some View {
@@ -61,6 +70,8 @@ struct AlarmListView: View {
                 AlarmRow(alarm: alarm, now: now, isOn: binding(for: alarm)) { editing = Editing(alarm: alarm, isNew: false) }
                     .modifier(AlarmCard(alarm: alarm, isNext: alarm.id == next?.0))
                     .matchedTransitionSource(id: alarm.id, in: zoom) { $0.clipShape(AlarmCard.shape) }
+                    // Outside the transition source, which clips to the card.
+                    .background { if alarm.id == next?.0 { SkyRim(minute: alarm.hour * 60 + alarm.minute, shape: AlarmCard.shape, glows: true) } }
                     .listRowInsets(EdgeInsets(top: 6, leading: 16, bottom: 6, trailing: 16))
                     .listRowSeparator(.hidden)
                     .listRowBackground(Color.clear)
@@ -80,14 +91,8 @@ struct AlarmListView: View {
     }
 
     private func header(_ next: Date?, now: Date) -> some View {
-        let text = next.map { TimeText.ringsIn($0, now: now) } ?? "No alarms on"
-        return Text(text)
-            .font(.title2.weight(.semibold))
-            .tracking(-0.4)
-            .contentTransition(.numericText())
-            .animation(.snappy, value: text)
-            .accessibilityAddTraits(.isHeader)
-            .padding(.top, 16)
+        AppHeader(next: next, now: now)
+            .padding(.top, 10)
             .padding(.bottom, 6)
             .listRowInsets(EdgeInsets(top: 0, leading: 20, bottom: 0, trailing: 20))
             .listRowSeparator(.hidden)
@@ -150,10 +155,69 @@ struct AlarmListView: View {
     }
 }
 
+/// The app's name beside how long until the next alarm.
+private struct AppHeader: View {
+    let next: Date?
+    let now: Date
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @ScaledMetric(relativeTo: .headline) private var markSize = 24
+
+    var body: some View {
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
+            : AnyLayout(HStackLayout(spacing: 12))
+        layout {
+            // The same size as the countdown: the name is there to be known, not to stand out.
+            HStack(spacing: 6) {
+                ClockMark(size: min(markSize, 48), knockout: true)
+                Text("Alarming")
+                    .font(.custom("ArbutusSlab-Regular", size: 19, relativeTo: .headline))
+                    .lineLimit(1)
+            }
+            .accessibilityElement(children: .combine)
+            .accessibilityAddTraits(.isHeader)
+            if !typeSize.isAccessibilitySize { Spacer(minLength: 0) }
+            countdown
+        }
+    }
+
+    private var countdown: some View {
+        let text = next.map { TimeText.countdown(to: $0, now: now) } ?? "Off"
+        return Label {
+            Text(text)
+                .monospacedDigit()
+                .contentTransition(.numericText())
+                .animation(.snappy, value: text)
+        } icon: {
+            Image(systemName: next == nil ? "bell.slash.fill" : "bell.fill")
+                .foregroundStyle(next == nil ? Color.quiet : Color.accentText)
+                .contentTransition(.symbolEffect(.replace))
+        }
+        .labelStyle(CountdownLabelStyle())
+        .font(.headline)
+        .foregroundStyle(next == nil ? Color.quiet : Color.primary)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(next.map { TimeText.ringsIn($0, now: now) } ?? "No alarms on")
+        .accessibilityIdentifier("countdown")
+    }
+}
+
+/// A tighter icon gap than the default label.
+private struct CountdownLabelStyle: LabelStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        HStack(spacing: 6) {
+            configuration.icon
+            configuration.title
+        }
+    }
+}
+
 /// Type a whole alarm in one line, or open the wheel.
 private struct QuickEntryBar: View {
     let addSource: String
     let zoom: Namespace.ID
+    /// Draws the sky rim of this minute around the field.
+    let rimMinute: Int?
     let create: (QuickEntry.Result) async -> Bool
     let openWheel: () -> Void
     @State private var text = ""
@@ -166,14 +230,12 @@ private struct QuickEntryBar: View {
 
     var body: some View {
         let entry = entry
+        // Pinned to the bottom, the preview rises above the field. In the middle of the empty screen it hangs
+        // below instead, as an overlay, so the field stays put while typing.
+        let hangsBelow = rimMinute != nil
         VStack(spacing: 8) {
-            if !text.isEmpty {
-                preview(entry)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 10)
-                    .glassEffect(.regular, in: .rect(cornerRadius: 18))
-                    .transition(.move(edge: .bottom).combined(with: .opacity))
+            if !text.isEmpty && !hangsBelow {
+                previewCard(entry).transition(.move(edge: .bottom).combined(with: .opacity))
             }
             HStack(spacing: 10) {
                 TextField("7:30 weekdays gym", text: $text)
@@ -185,8 +247,16 @@ private struct QuickEntryBar: View {
                     .padding(.horizontal, 18)
                     .frame(minHeight: 50)
                     .glassEffect(.regular.interactive(), in: .capsule)
+                    .background { if let rimMinute { SkyRim(minute: rimMinute, shape: Capsule(), glows: true) } }
+                    .overlay { if let rimMinute { SkyRim(minute: rimMinute, shape: Capsule(), glows: false).allowsHitTesting(false) } }
                 Button {
-                    if entry == nil { openWheel() } else { submit() }
+                    if entry == nil {
+                        // Otherwise the field takes the focus back, and the keyboard returns, when the wheel closes.
+                        focused = false
+                        openWheel()
+                    } else {
+                        submit()
+                    }
                 } label: {
                     Image(systemName: entry == nil ? "plus" : "arrow.up")
                         .font(.system(size: 19, weight: .semibold))
@@ -200,11 +270,29 @@ private struct QuickEntryBar: View {
                 .accessibilityLabel(entry == nil ? "Add alarm" : "Create alarm")
                 .disabled(isSaving)
             }
+            if hangsBelow {
+                // Takes no height, so the field stays where it is while the preview comes and goes beneath it.
+                Color.clear.frame(height: 0).overlay(alignment: .top) {
+                    if !text.isEmpty {
+                        previewCard(entry)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .padding(.top, 2)
+                            .transition(.move(edge: .top).combined(with: .opacity))
+                    }
+                }
+            }
         }
         .padding(.horizontal, 20)
-        .padding(.bottom, 12)
         .animation(.spring(duration: 0.35, bounce: 0.2), value: entry)
         .animation(.spring(duration: 0.35, bounce: 0.2), value: text.isEmpty)
+    }
+
+    private func previewCard(_ entry: QuickEntry.Result?) -> some View {
+        preview(entry)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 10)
+            .glassEffect(.regular, in: .rect(cornerRadius: 18))
     }
 
     @ViewBuilder private func preview(_ entry: QuickEntry.Result?) -> some View {
@@ -236,45 +324,59 @@ private struct QuickEntryBar: View {
     }
 }
 
-/// A soft sky fading down from the top of the screen.
+/// A soft sky fading down from the top of the screen. With nothing else on screen it reaches further, with more stars.
 private struct SkyBackdrop: View {
     let minute: Int
+    var isFull = false
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
         Group {
             if colorScheme == .dark {
-                LivingSky(minute: minute).opacity(0.6)
+                LivingSky(minute: minute, starryNight: isFull).opacity(isFull ? 0.85 : 0.6)
             } else {
                 // Night colors look gray on white, so light mode keeps a soft morning.
                 LinearGradient(colors: [.dusk.opacity(0.22), .accentFill.opacity(0.12), .cyan.opacity(0.16)],
                                startPoint: .leading, endPoint: .trailing)
             }
         }
-        .mask(LinearGradient(colors: [.black, .clear], startPoint: .top, endPoint: .center))
+        .mask(LinearGradient(stops: [.init(color: .black, location: 0), .init(color: .black, location: isFull ? 0.35 : 0),
+                                     .init(color: .clear, location: isFull ? 0.95 : 0.5)],
+                             startPoint: .top, endPoint: .bottom))
         .ignoresSafeArea()
     }
 }
 
-private struct EmptyAlarms: View {
-    let minute: Int
+/// The header, a word of welcome and the quick-add field, centered under a starry sky.
+private struct EmptyAlarms<Entry: View>: View {
+    let now: Date
+    @ViewBuilder let entry: Entry
 
     var body: some View {
         ZStack {
-            SkyBackdrop(minute: minute)
+            SkyBackdrop(minute: TimeText.minuteOfDay(now), isFull: true)
             ScrollView {
-                VStack(spacing: 8) {
-                    ClockMark()
-                    Text("No alarms yet").font(.title2.weight(.semibold)).tracking(-0.4)
-                    Text("Type a time below, or tap + for the wheel.").foregroundStyle(Color.quiet)
+                VStack(spacing: 30) {
+                    VStack(spacing: 8) {
+                        Text("No alarms yet").font(.title2.weight(.semibold)).tracking(-0.4)
+                        Text("Start typing, or press + to create").foregroundStyle(Color.quiet)
+                    }
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, 32)
+                    entry
                 }
-                .multilineTextAlignment(.center)
-                .padding(32)
+                .padding(.vertical, 32)
                 .frame(maxWidth: .infinity)
             }
             .scrollBounceBehavior(.basedOnSize)
             .scrollDismissesKeyboard(.interactively)
             .defaultScrollAnchor(.center, for: .alignment)
+            // Laid over the top rather than inset, so the middle stays centered on the screen.
+            .overlay(alignment: .top) {
+                AppHeader(next: nil, now: now)
+                    .padding(.horizontal, 20)
+                    .padding(.top, 16)
+            }
         }
     }
 }
@@ -291,7 +393,38 @@ private struct AlarmCard: ViewModifier {
             .padding(.trailing, 18)
             .background { RowGlow(alarm: alarm, isNext: isNext).clipShape(Self.shape) }
             .glassEffect(.regular.interactive(), in: Self.shape)
+            .overlay { if isNext { SkyRim(minute: alarm.hour * 60 + alarm.minute, shape: AlarmCard.shape, glows: false).allowsHitTesting(false) } }
+            .animation(.smooth(duration: 0.5), value: isNext)
             .contentShape(.contextMenuPreview, Self.shape)
+    }
+}
+
+/// The next alarm's sky as a slowly turning rim, with its light spilling out around the card.
+private struct SkyRim<Outline: InsettableShape>: View {
+    let minute: Int
+    var shape: Outline
+    /// The soft light behind the card, or the sharp rim over it.
+    let glows: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.colorScheme) private var colorScheme
+
+    var body: some View {
+        let sky = SkyPalette(minuteOfDay: minute)
+        // Sky colors are dark enough for white text, so they are lifted to read as light.
+        let colors = [sky.horizon, sky.middle, sky.top, sky.middle, sky.horizon].map { Color($0).mix(with: .white, by: 0.4) }
+        TimelineView(.animation(minimumInterval: 1 / 30, paused: reduceMotion || Services.isUITesting)) { context in
+            let turn = reduceMotion ? 0 : context.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 10) * 36
+            let gradient = AngularGradient(colors: colors, center: .center, angle: .degrees(turn))
+            if glows {
+                shape.stroke(gradient, lineWidth: 12)
+                    .blur(radius: 16)
+                    .opacity(colorScheme == .dark ? 0.9 : 0.7)
+            } else {
+                shape.strokeBorder(gradient, lineWidth: 2)
+            }
+        }
+        .transition(.opacity)
+        .accessibilityHidden(true)
     }
 }
 

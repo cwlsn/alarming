@@ -138,6 +138,11 @@ final class AlarmingUITests: XCTestCase {
         let summary = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'gym · Weekdays'")).firstMatch
         XCTAssertTrue(summary.waitForExistence(timeout: Self.wait))
         capture("4-quick")
+        // On the empty screen the preview hangs below the field, and a tap anywhere else puts the keyboard away.
+        XCTAssertGreaterThan(summary.frame.minY, field.frame.maxY)
+        app.staticTexts["No alarms yet"].tap()
+        XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: Self.wait))
+        focus(field)
         field.typeText("\n")
         let row = app.buttons["alarm-row"]
         XCTAssertTrue(row.waitForExistence(timeout: Self.wait))
@@ -298,6 +303,42 @@ final class AlarmingUITests: XCTestCase {
         let row = app.buttons["alarm-row"]
         XCTAssertTrue(row.waitForExistence(timeout: Self.wait))
         XCTAssertTrue(row.label.contains("nap · One-time"), row.label)
+    }
+
+    func testEditorNeedsADeliberatePullToClose() {
+        launch(["-seed"])
+        XCTAssertTrue(app.buttons["alarm-row"].firstMatch.waitForExistence(timeout: Self.wait))
+        openRow("Work")
+        // A short flick, like the start of a scroll, used to close the sheet.
+        let middle = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.55))
+        middle.press(forDuration: 0.05, thenDragTo: middle.withOffset(CGVector(dx: 0, dy: 120)), withVelocity: .fast,
+                     thenHoldForDuration: 0)
+        XCTAssertFalse(app.pickerWheels.firstMatch.waitForNonExistence(timeout: 3), "a short flick closed the editor")
+        let bottom = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.95))
+        middle.press(forDuration: 0.05, thenDragTo: bottom, withVelocity: .default, thenHoldForDuration: 0)
+        XCTAssertTrue(app.pickerWheels.firstMatch.waitForNonExistence(timeout: Self.wait), "a long pull left the editor open")
+    }
+
+    func testKeyboardGoesAway() {
+        launch(["-seed"])
+        XCTAssertTrue(app.buttons["alarm-row"].firstMatch.waitForExistence(timeout: Self.wait))
+        let field = app.textFields["Quick add"]
+        let keyboard = app.keyboards.firstMatch
+        // A tap outside the list's field.
+        focus(field)
+        app.descendants(matching: .any)["countdown"].firstMatch.tap()
+        XCTAssertTrue(keyboard.waitForNonExistence(timeout: Self.wait), "a tap outside left the keyboard up")
+        // Adding with the wheel while the field has focus: the keyboard used to come back when the wheel closed.
+        focus(field)
+        app.buttons["Add alarm"].tap()
+        app.buttons["add-top"].tap()
+        XCTAssertTrue(app.buttons["Add alarm"].waitForExistence(timeout: Self.wait))
+        XCTAssertFalse(keyboard.waitForExistence(timeout: 2), "the keyboard returned after adding an alarm")
+        // A tap outside the editor's label.
+        openRow("Work")
+        focus(app.textFields["Label"])
+        app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Rings in'")).firstMatch.tap()
+        XCTAssertTrue(keyboard.waitForNonExistence(timeout: Self.wait), "a tap outside the label left the keyboard up")
     }
 
     func testAddButtons() {
