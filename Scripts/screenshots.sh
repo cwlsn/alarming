@@ -5,10 +5,10 @@
 set -euo pipefail
 
 root=${0:A:h:h}
-device_type=com.apple.CoreSimulator.SimDeviceType.iPhone-18-Pro
+device_type=com.apple.CoreSimulator.SimDeviceType.iPhone-18-Pro-Max
 runtime=com.apple.CoreSimulator.SimRuntime.iOS-27-2
-# Screen width in points over corner radius in points, for iPhone 18 Pro.
-screen_corner=0.137
+# Corner radius over screen width, for iPhone 18 Pro Max (from its simulator screen mask).
+screen_corner=0.127
 # Width in pixels: twice the size the README shows them.
 screen_width=560
 

@@ -59,11 +59,11 @@ struct AlarmListView: View {
             if !model.alarms.isEmpty { header(next?.1, now: now) }
             ForEach(model.alarms) { alarm in
                 AlarmRow(alarm: alarm, now: now, isOn: binding(for: alarm)) { editing = Editing(alarm: alarm, isNew: false) }
-                    .matchedTransitionSource(id: alarm.id, in: zoom)
-                    .listRowInsets(EdgeInsets(top: 0, leading: 20, bottom: 0, trailing: 20))
-                    .listRowSeparatorTint(.hairline)
-                    .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }
-                    .listRowBackground(RowGlow(alarm: alarm, isNext: alarm.id == next?.0))
+                    .modifier(AlarmCard(alarm: alarm, isNext: alarm.id == next?.0))
+                    .matchedTransitionSource(id: alarm.id, in: zoom) { $0.clipShape(AlarmCard.shape) }
+                    .listRowInsets(EdgeInsets(top: 6, leading: 16, bottom: 6, trailing: 16))
+                    .listRowSeparator(.hidden)
+                    .listRowBackground(Color.clear)
                     .swipeActions { deleteButton(alarm) }
                     .contextMenu {
                         Button("Duplicate", systemImage: "plus.square.on.square") { duplicate(alarm) }
@@ -73,6 +73,8 @@ struct AlarmListView: View {
         }
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
+        // Something under the glass cards for them to catch.
+        .background { SkyBackdrop(minute: next.map { TimeText.minuteOfDay($0.1) } ?? TimeText.minuteOfDay(now)) }
         .scrollDismissesKeyboard(.interactively)
         .scrollEdgeEffectStyle(.soft, for: .top)
     }
@@ -86,11 +88,9 @@ struct AlarmListView: View {
             .animation(.snappy, value: text)
             .accessibilityAddTraits(.isHeader)
             .padding(.top, 16)
-            .padding(.bottom, 16)
+            .padding(.bottom, 6)
             .listRowInsets(EdgeInsets(top: 0, leading: 20, bottom: 0, trailing: 20))
-            .listRowSeparator(.hidden, edges: .top)
-            .listRowSeparatorTint(.hairline)
-            .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }
+            .listRowSeparator(.hidden)
             .listRowBackground(Color.clear)
     }
 
@@ -236,23 +236,32 @@ private struct QuickEntryBar: View {
     }
 }
 
-private struct EmptyAlarms: View {
+/// A soft sky fading down from the top of the screen.
+private struct SkyBackdrop: View {
     let minute: Int
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
-        ZStack {
-            Group {
-                if colorScheme == .dark {
-                    LivingSky(minute: minute).opacity(0.6)
-                } else {
-                    // Night colors look gray on white, so light mode keeps a soft morning.
-                    LinearGradient(colors: [.dusk.opacity(0.22), .accentFill.opacity(0.12), .cyan.opacity(0.16)],
-                                   startPoint: .leading, endPoint: .trailing)
-                }
+        Group {
+            if colorScheme == .dark {
+                LivingSky(minute: minute).opacity(0.6)
+            } else {
+                // Night colors look gray on white, so light mode keeps a soft morning.
+                LinearGradient(colors: [.dusk.opacity(0.22), .accentFill.opacity(0.12), .cyan.opacity(0.16)],
+                               startPoint: .leading, endPoint: .trailing)
             }
-            .mask(LinearGradient(colors: [.black, .clear], startPoint: .top, endPoint: .center))
-            .ignoresSafeArea()
+        }
+        .mask(LinearGradient(colors: [.black, .clear], startPoint: .top, endPoint: .center))
+        .ignoresSafeArea()
+    }
+}
+
+private struct EmptyAlarms: View {
+    let minute: Int
+
+    var body: some View {
+        ZStack {
+            SkyBackdrop(minute: minute)
             ScrollView {
                 VStack(spacing: 8) {
                     ClockMark()
@@ -267,6 +276,22 @@ private struct EmptyAlarms: View {
             .scrollDismissesKeyboard(.interactively)
             .defaultScrollAnchor(.center, for: .alignment)
         }
+    }
+}
+
+/// The pane of glass each alarm sits on, lit by its sky.
+private struct AlarmCard: ViewModifier {
+    static let shape = RoundedRectangle(cornerRadius: 26, style: .continuous)
+    let alarm: AlarmDefinition
+    let isNext: Bool
+
+    func body(content: Content) -> some View {
+        content
+            .padding(.leading, 16)
+            .padding(.trailing, 18)
+            .background { RowGlow(alarm: alarm, isNext: isNext).clipShape(Self.shape) }
+            .glassEffect(.regular.interactive(), in: Self.shape)
+            .contentShape(.contextMenuPreview, Self.shape)
     }
 }
 
@@ -289,7 +314,6 @@ private struct RowGlow: View {
                 }
                 .opacity(alarm.isEnabled || !reduceMotion ? 1 : 0)
         }
-        .background(Color.canvas)
         .animation(reduceMotion ? .easeInOut(duration: 0.25) : .smooth(duration: 0.55), value: alarm.isEnabled)
         .animation(.smooth, value: isNext)
     }
@@ -335,7 +359,7 @@ private struct AlarmRow: View {
                         if snoozePolicy.isEnabled { snooze }
                     }
                 }
-                .padding(.vertical, 24)
+                .padding(.vertical, 20)
                 .contentShape(.rect)
             }
             .buttonStyle(SpringyButtonStyle(scale: 0.98))
