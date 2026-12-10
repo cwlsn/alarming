@@ -109,6 +109,8 @@ final class AlarmingUITests: XCTestCase {
         XCTAssertTrue(label.waitForExistence(timeout: Self.wait))
         label.tap()
         label.typeText("Gym\n")
+        // Until it has gone, the keyboard's own done key also matches "Done".
+        XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: Self.wait))
         app.buttons["Done"].firstMatch.tap()
         expectation(for: NSPredicate(format: "label CONTAINS 'Gym'"), evaluatedWith: row)
         waitForExpectations(timeout: Self.wait)
