@@ -15,7 +15,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/list.png" width="240" alt="The alarm list, with when each alarm leaves you up and its snoozes drawn as shrinking bars">
+  <img src="docs/screenshots/list.png" width="240" alt="The alarm list: a glass card for each alarm over a night sky, with when it leaves you up and its snoozes drawn as shrinking bars">
   <img src="docs/screenshots/editor.png" width="240" alt="The alarm editor: a wake-up graph above snooze styles, first snooze length and number of snoozes">
   <img src="docs/screenshots/editor-light.png" width="240" alt="The alarm editor in light mode">
 </p>
@@ -83,7 +83,7 @@ Check these by hand on a phone before a release:
 - The Live Activity counts down while snoozing, and **End** cancels the snooze.
 - The Home Screen and Lock Screen widgets follow a change, and the Control Center button opens the app.
 
-After a change to how the app looks, run `Scripts/screenshots.sh` to refresh the logo and screenshots in this README. It runs the UI tests on a fresh simulator with a clean status bar and keeps the screens they capture.
+After a change to how the app looks, run `Scripts/screenshots.sh` to refresh the logo and screenshots in this README. It runs the UI tests on a fresh iPhone 18 Pro Max simulator with a clean status bar and keeps the screens they capture.
 
 ## Contributing
 
