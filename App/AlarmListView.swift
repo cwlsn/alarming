@@ -392,8 +392,7 @@ private struct AlarmCard: ViewModifier {
             .padding(.leading, 16)
             .padding(.trailing, 18)
             .background { RowGlow(alarm: alarm, isNext: isNext).clipShape(Self.shape) }
-            // Not interactive: that glass reacts to touches itself, on top of the switch inside the card.
-            .glassEffect(.regular, in: Self.shape)
+            .glassEffect(.regular.interactive(), in: Self.shape)
             .overlay { if isNext { SkyRim(minute: alarm.hour * 60 + alarm.minute, shape: AlarmCard.shape, glows: false).allowsHitTesting(false) } }
             .animation(.smooth(duration: 0.5), value: isNext)
             .contentShape(.contextMenuPreview, Self.shape)
