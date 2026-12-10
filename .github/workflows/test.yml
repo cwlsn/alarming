@@ -16,7 +16,7 @@ permissions:
 env:
   XCODE_VERSION: "27.2"
   XCODEGEN_VERSION: "2.48.0"
-  DEVICE: "iPhone 18 Pro"
+  DEVICE: "iPhone 18 Pro Max"
   IOS_VERSION: "27.2"
 
 jobs:

@@ -13,5 +13,5 @@ commit:
 test:
   instructions: |
     The UI suite takes over ten minutes and GitHub Actions runs all of it on every pull request, so do not run the whole suite locally.
-    When a change touches App, Shared, Widget or UITests, run `xcodegen generate`, then only the UI tests that cover it: `xcodebuild test -project Alarming.xcodeproj -scheme Alarming -destination 'platform=iOS Simulator,name=iPhone 18 Pro' -only-testing:AlarmingUITests/AlarmingUITests/<test name>`.
+    When a change touches App, Shared, Widget or UITests, run `xcodegen generate`, then only the UI tests that cover it: `xcodebuild test -project Alarming.xcodeproj -scheme Alarming -destination 'platform=iOS Simulator,name=iPhone 18 Pro Max' -only-testing:AlarmingUITests/AlarmingUITests/<test name>`.
     UI tests run with `-uiTesting`, which swaps AlarmKit for a stand-in. Never run anything on a paired iPhone, because that sets real alarms.
