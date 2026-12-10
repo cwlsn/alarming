@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/logo.png" width="128" height="128" alt="Alarming's icon: a blue alarm clock with cat ears for bells">
+  <img src="docs/logo.png" width="128" height="128" alt="Alarming's icon: a white alarm clock with cat ears for bells, against a starry night sky">
 </p>
 
 <h1 align="center">Alarming</h1>
@@ -69,7 +69,7 @@ A free developer account works, with Apple's limit of three such apps on one pho
 
 ```sh
 cd Core && swift test
-xcodebuild test -project Alarming.xcodeproj -scheme Alarming -destination 'platform=iOS Simulator,name=iPhone 18 Pro'
+xcodebuild test -project Alarming.xcodeproj -scheme Alarming -destination 'platform=iOS Simulator,name=iPhone 18 Pro Max'
 swiftlint lint --strict
 ```
 
