@@ -314,7 +314,8 @@ private struct OneTimeChip: View {
                 // Dimming the sky itself would wash it out to gray on a light screen.
                 ZStack {
                     SkyGradient(minute: 0)
-                    LivingSky(minute: 0).opacity(isSelected ? 1 : 0)
+                    // Only built when on, so its animation never runs unseen.
+                    if isSelected { LivingSky(minute: 0).transition(.opacity) }
                 }
             }
             .clipShape(Self.shape)

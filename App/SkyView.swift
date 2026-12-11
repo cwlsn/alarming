@@ -19,11 +19,11 @@ extension Color {
     static let dusk = Color(red: 0.38, green: 0.31, blue: 0.75)
     private static let azure = Color(red: 0.05, green: 0.47, blue: 0.74)
 
-    /// Night to morning blue. Dark enough throughout for white text.
     /// The primary highlight: morning blue through the accent into dusk. Every stop keeps white text at 4.5:1.
     static let accentGradient = LinearGradient(colors: [azure, accentFill, dusk],
                                                startPoint: .topLeading, endPoint: .bottomTrailing)
 
+    /// Night to morning blue. Dark enough throughout for white text.
     static func dawn(_ t: Double) -> Color {
         t < 0.5 ? dusk.mix(with: accentFill, by: t * 2) : accentFill.mix(with: azure, by: t * 2 - 1)
     }
