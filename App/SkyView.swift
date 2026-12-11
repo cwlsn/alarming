@@ -23,6 +23,10 @@ extension Color {
     static let accentGradient = LinearGradient(colors: [azure, accentFill, dusk],
                                                startPoint: .topLeading, endPoint: .bottomTrailing)
 
+    /// Marks the next alarm to ring: pale gold into amber, deep enough at its end to hold on a light card.
+    static let goldGradient = LinearGradient(colors: [Color(red: 1, green: 0.84, blue: 0.38), Color(red: 0.86, green: 0.55, blue: 0.10)],
+                                             startPoint: .topLeading, endPoint: .bottomTrailing)
+
     /// Night to morning blue. Dark enough throughout for white text.
     static func dawn(_ t: Double) -> Color {
         t < 0.5 ? dusk.mix(with: accentFill, by: t * 2) : accentFill.mix(with: azure, by: t * 2 - 1)
