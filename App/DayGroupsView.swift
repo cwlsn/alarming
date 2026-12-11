@@ -24,28 +24,50 @@ struct DayGroupsView: View {
 
     var body: some View {
         NavigationStack {
+            // A plain list of glass cards over the sky, like the alarms, so swiping to delete still works.
             List {
-                Section {
-                    ForEach($store.editing) { $group in
-                        VStack(alignment: .leading, spacing: 12) {
-                            Text(group.days.isEmpty ? "New group" : group.title)
-                                .font(.subheadline.weight(.medium))
-                                .foregroundStyle(group.days.isEmpty ? Color.quiet : Color.primary)
-                                .accessibilityHidden(true)
-                            DayRow(days: $group.days)
-                        }
-                        .padding(.vertical, 8)
-                        .accessibilityElement(children: .contain)
-                        .accessibilityIdentifier("day-group")
-                        .swipeActions {
-                            Button("Delete", systemImage: "trash", role: .destructive) { remove(group) }
-                        }
+                ForEach($store.editing) { $group in
+                    VStack(alignment: .leading, spacing: 12) {
+                        Text(group.days.isEmpty ? "New group" : group.title)
+                            .font(.subheadline.weight(.medium))
+                            .foregroundStyle(group.days.isEmpty ? Color.quiet : Color.primary)
+                            .accessibilityHidden(true)
+                        DayRow(days: $group.days)
                     }
-                    Button("Add group", systemImage: "plus") {
+                    .glassPanel()
+                    .contentShape(.contextMenuPreview, GlassPanel.shape)
+                    .accessibilityElement(children: .contain)
+                    .accessibilityIdentifier("day-group")
+                    .swipeActions {
+                        Button("Delete", systemImage: "trash", role: .destructive) { remove(group) }.tint(.red)
+                    }
+                    .modifier(GlassRow())
+                }
+                VStack(spacing: 14) {
+                    Button {
                         withAnimation(.smooth) { store.editing.append(DayGroup(days: [])) }
+                    } label: {
+                        Label("Add group", systemImage: "plus").frame(maxWidth: .infinity, minHeight: 50)
                     }
-                } footer: {
+                    .font(.headline)
+                    .buttonStyle(.glass)
+                    .buttonBorderShape(.capsule)
                     Text("Swipe left on a group to delete it. Empty and repeated groups are not kept.")
+                        .font(.footnote)
+                        .foregroundStyle(Color.quiet)
+                        .multilineTextAlignment(.center)
+                        .padding(.horizontal, 8)
+                }
+                .padding(.top, 6)
+                .modifier(GlassRow())
+            }
+            .listStyle(.plain)
+            .scrollContentBackground(.hidden)
+            .scrollEdgeEffectStyle(.soft, for: .top)
+            .background {
+                ZStack {
+                    Color.canvas.ignoresSafeArea()
+                    SkyBackdrop(minute: TimeText.minuteOfDay(.now))
                 }
             }
             .navigationTitle("Day groups")
@@ -64,6 +86,16 @@ struct DayGroupsView: View {
     }
 }
 
+/// A list row that shows only its own glass card.
+private struct GlassRow: ViewModifier {
+    func body(content: Content) -> some View {
+        content
+            .listRowInsets(EdgeInsets(top: 6, leading: 16, bottom: 6, trailing: 16))
+            .listRowSeparator(.hidden)
+            .listRowBackground(Color.clear)
+    }
+}
+
 /// Seven day buttons.
 struct DayRow: View {
     @Binding var days: Set<Locale.Weekday>
@@ -79,7 +111,14 @@ struct DayRow: View {
                         .frame(maxWidth: .infinity, minHeight: 44)
                         .background {
                             RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Color.chip)
-                            RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Color.accentFill)
+                            RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Color.accentGradient)
+                                // A lit top edge and a glow beneath lift chosen days off the glass.
+                                .overlay {
+                                    RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                        .strokeBorder(LinearGradient(colors: [.white.opacity(0.45), .clear], startPoint: .top, endPoint: .center),
+                                                      lineWidth: 1)
+                                }
+                                .shadow(color: Color.accentFill.opacity(0.45), radius: 6, y: 3)
                                 .scaleEffect(selected ? 1 : 0.5)
                                 .opacity(selected ? 1 : 0)
                         }

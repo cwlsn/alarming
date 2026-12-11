@@ -7,6 +7,10 @@ struct AlarmingApp: App {
 
     init() {
         if Services.isUITesting { UIView.setAnimationsEnabled(false) }
+        // SwiftUI cannot color a segmented control's chosen segment, so it matches the chosen chips here.
+        let segments = UISegmentedControl.appearance()
+        segments.selectedSegmentTintColor = .accentTint
+        segments.setTitleTextAttributes([.foregroundColor: UIColor.accentText], for: .selected)
     }
 
     var body: some Scene {
