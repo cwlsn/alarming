@@ -193,7 +193,7 @@ final class AlarmingUITests: XCTestCase {
         tap(two, untilWake: "6:53")
         expectNoSeconds()
         XCTAssertTrue(two.isSelected)
-        XCTAssertFalse(app.buttons["Snoozes, 5"].isEnabled)
+        XCTAssertFalse(app.buttons["Snoozes, All 4"].isSelected)
         capture("6-edit-options")
         let fewer = app.buttons.matching(NSPredicate(format: "label ENDSWITH 'Decrement'")).firstMatch
         tap(app.buttons["Snoozes, Custom"], until: { fewer.exists }, "the custom snooze count did not open")
@@ -230,6 +230,11 @@ final class AlarmingUITests: XCTestCase {
         XCTAssertFalse(app.staticTexts["projected-wake"].exists)
         XCTAssertEqual(app.descendants(matching: .any)["wake-chart"].label, "Snoozes without a limit")
         capture("K-no-limit")
+        // The infinity chip is the shortcut to the same place.
+        tap(app.buttons["Snoozes, 2"], untilWake: "7:20")
+        let infinity = app.buttons["Snoozes, No limit"], noLimit = app.staticTexts["No limit set"]
+        tap(infinity, until: { noLimit.exists }, "the infinity chip did not remove the limit")
+        XCTAssertTrue(infinity.isSelected)
     }
 
     func testTonePicker() {
