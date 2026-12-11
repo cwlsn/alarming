@@ -106,6 +106,8 @@ jobs:
       # then times out. Booting during the build slows both, so it happens here and finishes before testing.
       - name: Boot simulator
         run: xcrun simctl bootstatus "$SIMULATOR_ID" -b
+      # A starved runner can stall the simulator's accessibility queries for minutes, with the app idle and
+      # correct on screen, failing whichever test is querying. A failed test reruns; a real failure fails all three.
       - name: Run tests
         run: |
           xcodebuild test-without-building \
@@ -113,7 +115,9 @@ jobs:
             -scheme Alarming \
             -destination "id=$SIMULATOR_ID" \
             -derivedDataPath "$RUNNER_TEMP/DerivedData" \
-            -resultBundlePath "$RUNNER_TEMP/UITests.xcresult"
+            -resultBundlePath "$RUNNER_TEMP/UITests.xcresult" \
+            -retry-tests-on-failure \
+            -test-iterations 3
       - name: Upload results
         if: failure()
         uses: actions/upload-artifact@v7

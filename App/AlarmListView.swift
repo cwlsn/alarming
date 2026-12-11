@@ -67,8 +67,9 @@ struct AlarmListView: View {
             }
             if !model.alarms.isEmpty { header(next?.1, now: now) }
             ForEach(model.alarms) { alarm in
-                AlarmRow(alarm: alarm, now: now, isOn: binding(for: alarm)) { editing = Editing(alarm: alarm, isNew: false) }
-                    .modifier(AlarmCard(alarm: alarm, isNext: alarm.id == next?.0))
+                let isNext = alarm.id == next?.0
+                AlarmRow(alarm: alarm, now: now, isNext: isNext, isOn: binding(for: alarm)) { editing = Editing(alarm: alarm, isNew: false) }
+                    .modifier(AlarmCard(alarm: alarm, isNext: isNext))
                     .matchedTransitionSource(id: alarm.id, in: zoom) { $0.clipShape(AlarmCard.shape) }
                     // Outside the transition source, which clips to the card.
                     .background { if alarm.id == next?.0 { SkyRim(minute: alarm.hour * 60 + alarm.minute, shape: AlarmCard.shape, glows: true) } }
@@ -192,7 +193,7 @@ private struct AppHeader: View {
                 .animation(.snappy, value: text)
         } icon: {
             Image(systemName: next == nil ? "bell.slash.fill" : "bell.fill")
-                .foregroundStyle(next == nil ? Color.quiet : Color.accentText)
+                .foregroundStyle(next == nil ? AnyShapeStyle(Color.quiet) : AnyShapeStyle(Color.goldGradient))
                 .contentTransition(.symbolEffect(.replace))
         }
         .labelStyle(CountdownLabelStyle())
@@ -434,6 +435,7 @@ private struct RowGlow: View {
 private struct AlarmRow: View {
     let alarm: AlarmDefinition
     let now: Date
+    let isNext: Bool
     @Binding var isOn: Bool
     let edit: () -> Void
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -446,30 +448,32 @@ private struct AlarmRow: View {
     var body: some View {
         HStack(spacing: 12) {
             Button(action: edit) {
-                HStack(spacing: 14) {
-                    Capsule()
-                        .fill(isOn ? AnyShapeStyle(bar) : AnyShapeStyle(Color.hairline))
-                        .frame(width: 3)
-                        .frame(maxHeight: 50)
-                        .accessibilityHidden(true)
-                    let layout = typeSize.isAccessibilitySize
-                        ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6))
-                        : AnyLayout(HStackLayout(spacing: 8))
-                    layout {
-                        VStack(alignment: .leading, spacing: 5) {
+                let layout = typeSize.isAccessibilitySize
+                    ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6))
+                    : AnyLayout(HStackLayout(spacing: 8))
+                layout {
+                    VStack(alignment: .leading, spacing: 5) {
+                        HStack(alignment: .firstTextBaseline, spacing: 8) {
                             Text(TimeText.display(next, size: min(timeSize, 60)))
                                 .lineLimit(1)
                                 .minimumScaleFactor(0.5)
                                 .contentTransition(.numericText())
                                 .foregroundStyle(isOn ? Color.primary : Color.quiet)
-                            subtitle
-                                .font(.footnote)
-                                .foregroundStyle(Color.quiet)
-                                .lineLimit(typeSize.isAccessibilitySize ? nil : 1)
+                            if isNext {
+                                Image(systemName: "bell.fill")
+                                    .font(.headline)
+                                    .foregroundStyle(Color.goldGradient)
+                                    .accessibilityLabel("Rings next")
+                                    .transition(.scale.combined(with: .opacity))
+                            }
                         }
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        if snoozePolicy.isEnabled { snooze }
+                        subtitle
+                            .font(.footnote)
+                            .foregroundStyle(Color.quiet)
+                            .lineLimit(typeSize.isAccessibilitySize ? nil : 1)
                     }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    if snoozePolicy.isEnabled { snooze }
                 }
                 .padding(.vertical, 20)
                 .contentShape(.rect)
@@ -481,6 +485,7 @@ private struct AlarmRow: View {
             Toggle("\(alarm.displayLabel) on", isOn: $isOn).labelsHidden().tint(.accentFill)
         }
         .animation(.smooth(duration: 0.35), value: isOn)
+        .animation(.spring(duration: 0.4, bounce: 0.3), value: isNext)
         .animation(.spring(duration: 0.5, bounce: 0.25), value: alarm)
         .sensoryFeedback(trigger: isOn) { _, on in on ? .impact(flexibility: .soft) : .impact(weight: .light) }
     }
@@ -488,12 +493,6 @@ private struct AlarmRow: View {
     private var subtitle: Text {
         let text = "\(alarm.displayLabel) · \(alarm.repeatSummary())"
         return alarm.isOneTime ? Text("\(text) \(Image(decorative: "Poof"))") : Text(text)
-    }
-
-    private var bar: LinearGradient {
-        let sky = SkyPalette(minuteOfDay: alarm.hour * 60 + alarm.minute)
-        let colors = [Color(sky.middle), Color(sky.horizon)].map { $0.mix(with: .white, by: 0.3) }
-        return LinearGradient(colors: colors, startPoint: .top, endPoint: .bottom)
     }
 
     private var snooze: some View {

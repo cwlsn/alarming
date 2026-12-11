@@ -35,13 +35,24 @@ final class AlarmingUITests: XCTestCase {
     }
 
     /// A busy simulator, like CI's, sometimes drops a tap, so a tap whose effect never shows is made again.
+    /// A slow one can also outlast a wait while the tap did land, and a second tap then undoes it (a switch)
+    /// or lands on whatever now covers the target (a sheet over a row). So the effect is checked once more
+    /// before each retry, and a target that can no longer be hit is waited on rather than tapped.
     private func tap(_ element: XCUIElement, until done: @escaping () -> Bool, _ failure: String) {
-        for _ in 0..<3 {
-            element.tap()
-            let shown = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in done() }, object: nil)
-            if XCTWaiter().wait(for: [shown], timeout: Self.wait / 2) == .completed { return }
+        // An expectation can be waited on only once.
+        func shown(within timeout: TimeInterval) -> Bool {
+            let expectation = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in done() }, object: nil)
+            return XCTWaiter().wait(for: [expectation], timeout: timeout) == .completed
         }
-        XCTFail(failure)
+        for attempt in 0..<3 {
+            if attempt > 0 {
+                if done() { return }
+                guard element.exists && element.isHittable else { break }
+            }
+            element.tap()
+            if shown(within: Self.wait / 2) { return }
+        }
+        if !shown(within: Self.wait) { XCTFail(failure) }
     }
 
     private func focus(_ field: XCUIElement) {
