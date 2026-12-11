@@ -90,7 +90,7 @@ private func date(_ year: Int, _ month: Int, _ day: Int, _ hour: Int, _ minute: 
         #expect(policy.projectedWake(from: date(2026, 12, 1, 23, 50)) == date(2026, 12, 2, 0, 20))
     }
 
-    @Test func oneTimeRollsToTomorrow() {
+    @Test func selfDestructingRollsToTomorrow() {
         let alarm = AlarmDefinition(hour: 7, minute: 0)
         #expect(alarm.nextOccurrence(after: date(2026, 12, 1, 7, 0), calendar: newYork) == date(2026, 12, 2, 7, 0))
     }

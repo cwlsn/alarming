@@ -185,7 +185,7 @@ private func tempURL() -> URL { URL.temporaryDirectory.appending(path: "alarming
         #expect(try client.rings().isEmpty && model.alarms.isEmpty)
     }
 
-    @Test func stoppingTurnsOffOnlyOneTimeAlarms() async throws {
+    @Test func stoppingTurnsOffOnlySelfDestructingAlarms() async throws {
         let model = model(), once = sample(), daily = sample(days: RepeatDays.everyDay)
         try await model.save(once)
         try await model.save(daily)

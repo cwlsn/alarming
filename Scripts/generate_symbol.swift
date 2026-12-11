@@ -22,7 +22,7 @@ func catClock() -> CGPath {
     return shape.subtracting(hands.copy(strokingWithWidth: 64, lineCap: .round, lineJoin: .round, miterLimit: 10))
 }
 
-/// A puff of smoke with sparkles, for one-time alarms.
+/// A puff of smoke with sparkles, for self-destructing alarms.
 func poof() -> CGPath {
     func circle(_ x: Double, _ y: Double, _ r: Double) -> CGPath {
         CGPath(ellipseIn: CGRect(x: x - r, y: y - r, width: 2 * r, height: 2 * r), transform: nil)

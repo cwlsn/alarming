@@ -2,7 +2,7 @@ import AlarmingCore
 import SwiftUI
 
 struct AlarmListView: View {
-    /// Whether it is new is decided when the editor opens. Adding it, or a one-time alarm ringing
+    /// Whether it is new is decided when the editor opens. Adding it, or a self-destructing alarm ringing
     /// and disappearing, must not turn the open editor into the other kind.
     private struct Editing: Identifiable {
         let alarm: AlarmDefinition
@@ -141,7 +141,7 @@ struct AlarmListView: View {
         run {
             try await model.save(AlarmDefinition(
                 hour: alarm.hour, minute: alarm.minute, days: alarm.days, label: alarm.label,
-                tone: alarm.tone, snooze: alarm.snooze, isEnabled: alarm.isEnabled, isOneTime: alarm.isOneTime))
+                tone: alarm.tone, snooze: alarm.snooze, isEnabled: alarm.isEnabled, isSelfDestructing: alarm.isSelfDestructing))
         }
     }
 
@@ -492,7 +492,7 @@ private struct AlarmRow: View {
 
     private var subtitle: Text {
         let text = "\(alarm.displayLabel) · \(alarm.repeatSummary())"
-        return alarm.isOneTime ? Text("\(text) \(Image(decorative: "Poof"))") : Text(text)
+        return alarm.isSelfDestructing ? Text("\(text) \(Image(decorative: "Poof"))") : Text(text)
     }
 
     private var snooze: some View {

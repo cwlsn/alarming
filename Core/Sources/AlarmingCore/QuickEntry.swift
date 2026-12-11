@@ -8,9 +8,9 @@ public enum QuickEntry {
         public var days: Set<Locale.Weekday>
         public var label: String
 
-        /// Typed alarms without days are one-time, so quick reminders do not pile up.
+        /// Typed alarms without days are self-destructing, so quick reminders do not pile up.
         public var alarm: AlarmDefinition {
-            AlarmDefinition(hour: hour, minute: minute, days: days, label: label, isOneTime: days.isEmpty)
+            AlarmDefinition(hour: hour, minute: minute, days: days, label: label, isSelfDestructing: days.isEmpty)
         }
     }
 
@@ -82,7 +82,7 @@ public enum QuickEntry {
                 hour = clock.hour
             } else {
                 let morning = clock.hour % 12
-                // A repeating time without AM or PM is a morning alarm; a one-time alarm takes whichever is sooner.
+                // A repeating time without AM or PM is a morning alarm; a self-destructing alarm takes whichever is sooner.
                 hour = days.isEmpty
                     ? [morning, morning + 12].min { distance($0, minute, now, calendar) < distance($1, minute, now, calendar) }!
                     : morning
@@ -93,7 +93,7 @@ public enum QuickEntry {
 
         let result = Result(hour: hour, minute: minute, days: days, label: label.joined(separator: " "))
         if let namedDay {
-            // One-time alarms ring at the next matching time, so any other day cannot be honored.
+            // Self-destructing alarms ring at the next matching time, so any other day cannot be honored.
             let alarm = AlarmDefinition(hour: hour, minute: minute)
             guard days.isEmpty, let ring = alarm.nextOccurrence(after: now, calendar: calendar),
                   let wanted = calendar.date(byAdding: .day, value: namedDay, to: now),

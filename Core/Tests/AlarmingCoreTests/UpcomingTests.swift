@@ -22,7 +22,7 @@ import Testing
         #expect(upcoming.next(after: date(25, 10), calendar: calendar)?.date == date(25, 22, 30))
     }
 
-    @Test func oneTimeDoesNotRollToTomorrow() {
+    @Test func selfDestructingDoesNotRollToTomorrow() {
         let upcoming = UpcomingAlarms(publishedAt: date(25, 8), alarms: [AlarmDefinition(hour: 9, minute: 0)])
         #expect(upcoming.next(after: date(25, 8, 59), calendar: calendar)?.date == date(25, 9))
         #expect(upcoming.next(after: date(25, 9), calendar: calendar) == nil)

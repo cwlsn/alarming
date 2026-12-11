@@ -25,7 +25,8 @@ struct SnoozeSettingsView: View {
                     choices("Divide by", SnoozePolicy.Fraction.allCases,
                             selection: Binding(get: { fraction }, set: { policy.style = .multiply($0) })) { $0.label }
                 }
-                OptionRow(title: "Snoozes", options: [2, 3, 5], value: limit, range: 1...(maximumLimit + 1), largestOption: maximumLimit) {
+                OptionRow(title: "Snoozes", options: [2, 3], value: limit, range: 1...(maximumLimit + 1), largestOption: maximumLimit,
+                          unlimited: maximumLimit + 1) {
                     $0 <= maximumLimit ? "\($0)" : (policy.style == .constant ? "No limit" : "All \(policy.naturalMaximum ?? maximumLimit)")
                 }
             }
@@ -123,19 +124,23 @@ struct SnoozeSettingsView: View {
     }
 }
 
-/// The usual choices, and Custom for anything else.
+/// The usual choices, an optional infinity for no limit, and Custom for anything else.
 private struct OptionRow: View {
     let title: String
     let options: [Int]
     @Binding var value: Int
     let range: ClosedRange<Int>
     var largestOption = Int.max
+    /// The value meaning no limit, offered as an infinity chip.
+    var unlimited: Int?
     var optionText: (Int) -> String = { "\($0)" }
     let text: (Int) -> String
     @State private var choseCustom = false
     @Environment(\.dynamicTypeSize) private var typeSize
 
-    private var isCustom: Bool { choseCustom || !options.contains(value) || value > largestOption }
+    private var isCustom: Bool {
+        choseCustom || (value != unlimited && (!options.contains(value) || value > largestOption))
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -162,14 +167,29 @@ private struct OptionRow: View {
                 .disabled(option > largestOption)
                 .opacity(option > largestOption ? 0.35 : 1)
             }
+            if let unlimited {
+                chip(text(unlimited), isSelected: !isCustom && value == unlimited, fill: fill) {
+                    choseCustom = false
+                    value = unlimited
+                } label: {
+                    Image(systemName: "infinity").fontWeight(.semibold)
+                }
+            }
             chip("Custom", isSelected: isCustom, fill: fill) { choseCustom = true }
         }
         .buttonStyle(SpringyButtonStyle(scale: 0.95))
     }
 
     private func chip(_ name: String, isSelected: Bool, fill: Bool, action: @escaping () -> Void) -> some View {
+        chip(name, isSelected: isSelected, fill: fill, action: action) { Text(name).lineLimit(1) }
+    }
+
+    /// `name` is what VoiceOver reads when the label is a symbol.
+    private func chip(
+        _ name: String, isSelected: Bool, fill: Bool, action: @escaping () -> Void, @ViewBuilder label: () -> some View
+    ) -> some View {
         Button { withAnimation(.smooth(duration: 0.3), action) } label: {
-            Chip(isSelected: isSelected) { Text(name).lineLimit(1).fixedSize().frame(maxWidth: fill ? .infinity : nil) }
+            Chip(isSelected: isSelected) { label().fixedSize().frame(maxWidth: fill ? .infinity : nil) }
         }
         .accessibilityLabel("\(title), \(name)")
         .accessibilityAddTraits(isSelected ? .isSelected : [])

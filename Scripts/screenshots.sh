@@ -19,7 +19,7 @@ shots=(
   editor dark 6-edit-options testSnoozeControlsAndRevert
   editor-light light 6-edit-options testSnoozeControlsAndRevert
   quick-add dark 4-quick testQuickEntry
-  one-time dark L-one-time testOneTime
+  self-destructing dark L-self-destructing testSelfDestructing
   day-groups dark I-day-groups testDayGroups
   sounds dark 8-tone-menu testTonePicker
 )
