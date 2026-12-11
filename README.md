@@ -27,8 +27,8 @@ Most alarms snooze for the same length every time, so "five more minutes" quietl
 - **Rings through Silent mode and Focus**, using Apple's AlarmKit.
 - **Snooze styles**: Linear (every snooze the same), Subtract (minutes shorter each time), Divide (a fraction of the one before) or Off. Uneven divisions round up to the next minute, and snoozes shorter than a minute end the chain.
 - **Wake-up graph**: the time of each ring, climbing to when you will be up. Drag across it to read a ring.
-- **Quick add**: type `7:30 weekdays gym` or `in 20m nap`. Typed alarms without days are one-time.
-- **One-time alarms**: ring once without snooze and delete themselves when stopped. **No repeat** alarms stay in the list, turned off.
+- **Quick add**: type `7:30 weekdays gym` or `in 20m nap`. Typed alarms without days are self-destructing.
+- **Self-destructing alarms**: ring once without snooze and delete themselves when stopped. **No repeat** alarms stay in the list, turned off.
 - **Day groups**: your own sets of days, beside Daily, Weekdays and Weekends.
 - **Widgets**: the next alarm on the Home Screen and Lock Screen, a Live Activity while snoozing, and a Control Center button that opens the app.
 - **Private**: no account, no network code, no analytics. Alarms stay on the phone.
@@ -38,7 +38,7 @@ New alarms start at 15 minutes, minus 5 each time, for 2 snoozes, and then repea
 <table>
   <tr>
     <td align="center" valign="top" width="25%"><img src="docs/screenshots/quick-add.png" width="180" alt="Typing gym 7:30am weekdays into the quick add field"><br><b>Quick add</b><br><sub>Just type <code>7:30 gym</code></sub></td>
-    <td align="center" valign="top" width="25%"><img src="docs/screenshots/one-time.png" width="180" alt="A one-time alarm in the editor"><br><b>One-time</b><br><sub>Rings once, then goes</sub></td>
+    <td align="center" valign="top" width="25%"><img src="docs/screenshots/self-destructing.png" width="180" alt="A self-destructing alarm in the editor"><br><b>Self-destructing</b><br><sub>Rings once, then goes</sub></td>
     <td align="center" valign="top" width="25%"><img src="docs/screenshots/day-groups.png" width="180" alt="Editing day groups"><br><b>Day groups</b><br><sub>Your own sets of days</sub></td>
     <td align="center" valign="top" width="25%"><img src="docs/screenshots/sounds.png" width="180" alt="The sound menu"><br><b>Sounds</b><br><sub>Eight wake-up tones</sub></td>
   </tr>
@@ -111,7 +111,7 @@ GitHub Actions runs Lint, Core tests and UI tests on every pull request. A chang
 - **Each ring carries a copy of its alarm.** A snooze never needs the saved file, which may be locked before the first unlock after a restart.
 - **The last ring after a snooze has two buttons.** With only Stop, iOS 27.2 shows nothing at all. Apps cannot hide, rename or restyle Stop.
 - **An unreadable file is never treated as empty,** so alarms are not cancelled by mistake.
-- **The widget reads a copy** of the alarms that will ring, from an app group. A one-time alarm leaves it once it rings. While you snooze, it shows the next regular alarm.
+- **The widget reads a copy** of the alarms that will ring, from an app group. A self-destructing alarm leaves it once it rings. While you snooze, it shows the next regular alarm.
 
 ## Known limits
 

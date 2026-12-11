@@ -76,7 +76,7 @@ public final class AlarmModel {
         try await exclusively { try await self.replace(id, with: nil) }
     }
 
-    /// Called after a ring ends. An alarm without days is finished once stopped, and a one-time alarm is deleted.
+    /// Called after a ring ends. An alarm without days is finished once stopped, and a self-destructing alarm is deleted.
     public func ringEnded(alarmID: UUID) async throws {
         try await exclusively {
             try self.loadIfNeeded()
@@ -85,7 +85,7 @@ public final class AlarmModel {
             // The user may have re-armed it already.
             guard try self.client.rings()[alarmID] == nil else { return }
             var updated = self.alarms
-            if updated[index].isOneTime {
+            if updated[index].isSelfDestructing {
                 updated.remove(at: index)
             } else {
                 updated[index].isEnabled = false
@@ -110,9 +110,9 @@ public final class AlarmModel {
                 let alarm = updated[index]
                 let slots = SnoozeSlot.all(for: alarm.id)
                 if alarm.days.isEmpty, rings[alarm.id] == nil, !slots.contains(where: { rings[$0] != nil }) {
-                    // Only a one-time alarm whose time has passed has rung. One that vanished early,
+                    // Only a self-destructing alarm whose time has passed has rung. One that vanished early,
                     // such as after a restore to a new phone, is turned off instead of deleted.
-                    if alarm.isOneTime, let firesAt = alarm.firesAt, firesAt <= self.now() {
+                    if alarm.isSelfDestructing, let firesAt = alarm.firesAt, firesAt <= self.now() {
                         finished.insert(alarm.id)
                     } else {
                         updated[index].isEnabled = false
@@ -138,7 +138,7 @@ public final class AlarmModel {
         var alarm = alarm
         if let ring = alarm {
             // The same calculation AlarmKit makes for a time that does not repeat.
-            alarm?.firesAt = ring.isOneTime && ring.isEnabled ? ring.nextOccurrence(after: now()) : nil
+            alarm?.firesAt = ring.isSelfDestructing && ring.isEnabled ? ring.nextOccurrence(after: now()) : nil
         }
         let previous = alarms.first { $0.id == id }
         if alarm?.isEnabled == true {
@@ -174,7 +174,7 @@ public final class AlarmModel {
         guard loaded else { return }
         if permissionDenied { return publish([]) }
         guard let rings = try? client.rings() else { return }
-        // A one-time alarm that is ringing or snoozing is still on, but has no later ring of its own.
+        // A self-destructing alarm that is ringing or snoozing is still on, but has no later ring of its own.
         publish(alarms.filter { $0.isEnabled && (!$0.days.isEmpty || rings[$0.id] == .scheduled) })
     }
 

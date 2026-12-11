@@ -17,7 +17,7 @@ public struct UpcomingAlarms: Codable, Equatable, Sendable {
 
     public func next(after now: Date, calendar: Calendar = .current) -> Next? {
         alarms.compactMap { alarm in
-            // A one-time alarm rings once, so it must not roll to tomorrow after it has rung.
+            // A self-destructing alarm rings once, so it must not roll to tomorrow after it has rung.
             let start = alarm.days.isEmpty ? publishedAt : now
             guard let date = alarm.nextOccurrence(after: start, calendar: calendar), date > now else { return nil }
             return Next(alarm: alarm, date: date)

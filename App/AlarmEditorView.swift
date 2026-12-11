@@ -36,14 +36,14 @@ struct AlarmEditorView: View {
                     wheel
                     // Each part sits on its own pane of glass, like the alarms in the list.
                     VStack(spacing: 12) {
-                        DayPicker(days: $draft.days, isOneTime: $draft.isOneTime)
+                        DayPicker(days: $draft.days, isSelfDestructing: $draft.isSelfDestructing)
                             .glassPanel()
                         TonePicker(tone: $draft.tone)
                             .padding(.vertical, -6)
                             .glassPanel()
                         Group {
-                            if draft.isOneTime {
-                                Label("When stopped, this alarm will self destruct.", image: "Poof")
+                            if draft.isSelfDestructing {
+                                Label("When stopped, this alarm will self-destruct.", image: "Poof")
                                     .font(.body)
                                     .imageScale(.large)
                                     .foregroundStyle(Color.quiet)
@@ -75,7 +75,7 @@ struct AlarmEditorView: View {
                 }
             }
             .safeAreaBar(edge: .bottom) { if isNew { addBar } }
-            .animation(.smooth(duration: 0.3), value: draft.isOneTime)
+            .animation(.smooth(duration: 0.3), value: draft.isSelfDestructing)
             .scrollDismissesKeyboard(.interactively)
             .scrollEdgeEffectStyle(.soft, for: .top)
             .navigationBarTitleDisplayMode(.inline)
@@ -242,7 +242,7 @@ struct AlarmEditorView: View {
 
 private struct DayPicker: View {
     @Binding var days: Set<Locale.Weekday>
-    @Binding var isOneTime: Bool
+    @Binding var isSelfDestructing: Bool
     @State private var editsGroups = false
 
     private let presets: [(String, Set<Locale.Weekday>)] = [
@@ -253,9 +253,9 @@ private struct DayPicker: View {
         VStack(alignment: .leading, spacing: 14) {
             DayRow(days: $days)
             ChipScroll {
-                Button { isOneTime.toggle() } label: { OneTimeChip(isSelected: isOneTime) }
-                    .accessibilityLabel(AlarmDefinition.oneTimeName)
-                    .accessibilityAddTraits(isOneTime ? .isSelected : [])
+                Button { isSelfDestructing.toggle() } label: { SelfDestructingChip(isSelected: isSelfDestructing) }
+                    .accessibilityLabel(AlarmDefinition.selfDestructingName)
+                    .accessibilityAddTraits(isSelfDestructing ? .isSelected : [])
                 ForEach(presets, id: \.0) { chip($0, $1) }
                 ForEach(DayGroupStore.shared.groups) { group in
                     chip(group.title, group.days).accessibilityLabel(RepeatDays.summary(group.days))
@@ -268,7 +268,7 @@ private struct DayPicker: View {
             .buttonStyle(SpringyButtonStyle())
         }
         .animation(.spring(duration: 0.35, bounce: 0.35), value: days)
-        .animation(.spring(duration: 0.35, bounce: 0.35), value: isOneTime)
+        .animation(.spring(duration: 0.35, bounce: 0.35), value: isSelfDestructing)
         .sheet(isPresented: $editsGroups) { DayGroupsView().withoutAnimationsWhenUITesting() }
     }
 
@@ -301,7 +301,7 @@ struct ChipScroll<Content: View>: View {
 }
 
 /// A small patch of midnight sky, like the app icon. Chosen, it lights up and its stars come out.
-private struct OneTimeChip: View {
+private struct SelfDestructingChip: View {
     let isSelected: Bool
     private static let shape = RoundedRectangle(cornerRadius: 10, style: .continuous)
 

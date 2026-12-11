@@ -282,45 +282,45 @@ final class AlarmingUITests: XCTestCase {
         XCTAssertFalse(app.buttons["Mon, Tue, Thu"].exists)
     }
 
-    func testOneTime() {
+    func testSelfDestructing() {
         launch()
         openWheel()
         setSeven()
-        let oneTime = app.buttons["One-time"]
-        select(oneTime)
-        XCTAssertTrue(app.staticTexts["When stopped, this alarm will self destruct."].waitForExistence(timeout: Self.wait))
+        let selfDestructing = app.buttons["Self-destructing"]
+        select(selfDestructing)
+        XCTAssertTrue(app.staticTexts["When stopped, this alarm will self-destruct."].waitForExistence(timeout: Self.wait))
         XCTAssertFalse(app.segmentedControls.buttons["Subtract"].exists)
         XCTAssertFalse(app.staticTexts["projected-wake"].exists)
-        capture("L-one-time")
+        capture("L-self-destructing")
         // Days make it repeat, which brings snooze back as it was.
         tap(app.buttons["Weekdays"], untilWake: "7:25")
-        XCTAssertFalse(oneTime.isSelected)
-        select(oneTime)
+        XCTAssertFalse(selfDestructing.isSelected)
+        select(selfDestructing)
         XCTAssertFalse(app.buttons["Weekdays"].isSelected)
         XCTAssertFalse(app.buttons["Monday"].isSelected)
         let row = app.buttons["alarm-row"]
         tap(app.buttons["add-bottom"], until: { row.exists }, "the alarm was not added")
-        XCTAssertTrue(row.label.contains("Alarm · One-time") && row.label.contains("7:00"), row.label)
+        XCTAssertTrue(row.label.contains("Alarm · Self-destructing") && row.label.contains("7:00"), row.label)
         XCTAssertFalse(row.label.contains("Up by"), row.label)
-        capture("M-one-time-list")
-        // Kept as one-time when edited.
-        openRow("One-time")
-        XCTAssertTrue(app.buttons["One-time"].isSelected)
+        capture("M-self-destructing-list")
+        // Kept as self-destructing when edited.
+        openRow("Self-destructing")
+        XCTAssertTrue(app.buttons["Self-destructing"].isSelected)
         XCTAssertFalse(app.segmentedControls.buttons["Subtract"].exists)
     }
 
-    func testQuickEntryIsOneTimeWithoutDays() {
+    func testQuickEntryIsSelfDestructingWithoutDays() {
         launch()
         let field = app.textFields["Quick add"]
         XCTAssertTrue(field.waitForExistence(timeout: Self.wait))
         focus(field)
         field.typeText("in 20m nap")
-        let summary = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'nap · One-time'")).firstMatch
+        let summary = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'nap · Self-destructing'")).firstMatch
         XCTAssertTrue(summary.waitForExistence(timeout: Self.wait))
         field.typeText("\n")
         let row = app.buttons["alarm-row"]
         XCTAssertTrue(row.waitForExistence(timeout: Self.wait))
-        XCTAssertTrue(row.label.contains("nap · One-time"), row.label)
+        XCTAssertTrue(row.label.contains("nap · Self-destructing"), row.label)
     }
 
     func testEditorNeedsADeliberatePullToClose() {
