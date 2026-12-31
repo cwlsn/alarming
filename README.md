@@ -83,7 +83,7 @@ Check these by hand on a phone before a release:
 - The Live Activity counts down while snoozing, and **End** cancels the snooze.
 - The Home Screen and Lock Screen widgets follow a change, and the Control Center button opens the app.
 
-After a change to how the app looks, run `Scripts/screenshots.sh` to refresh the logo and screenshots in this README. It runs the UI tests on a fresh iPhone 18 Pro Max simulator with a clean status bar and keeps the screens they capture.
+After a change to how the app looks, run `Scripts/screenshots.sh` to refresh the logo and screenshots in this README and the [App Store screenshots](docs/app-store/listing.md#screenshots). It runs the UI tests on a fresh iPhone 18 Pro Max simulator with a clean status bar and keeps the screens they capture.
 
 ## Contributing
 

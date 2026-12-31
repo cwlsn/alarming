@@ -53,3 +53,5 @@ Alarming needs no account. Allow alarms when asked, then type "in 2m test" in th
 ## Screenshots
 
 iPhone 6.9-inch, 1320 x 2868, in this order: `1-list.jpg`, `2-editor.jpg`, `3-quick-add.jpg`, `4-self-destructing.jpg`, `5-editor-light.jpg`, `6-sounds.jpg`.
+
+`Scripts/screenshots.sh` refreshes them along with the README screenshots. Each is the full-size simulator capture, saved as a JPEG without alpha.
