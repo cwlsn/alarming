@@ -97,13 +97,13 @@ GitHub Actions runs Lint, Core tests and UI tests on every pull request. A chang
 |---|---|
 | `Core` | Swift package with every rule and no UI. Knows AlarmKit only through the `AlarmClient` protocol. |
 | `App` | SwiftUI screens |
-| `Shared` | Built into the app and the widget extension: AlarmKit client, alarm buttons, shared colors and symbol |
+| `Shared` | Built into the app and the widget extension: AlarmKit client, alarm buttons, shared colors and symbol, and the privacy manifest |
 | `Widget` | Live Activity, widgets and Control Center button |
 | `Resources` | App icon, accent color, the eight tones and the Arbutus Slab title font (SIL Open Font License, in `Fonts/OFL.txt`) |
 | `Config` | Build settings. `Local.xcconfig` sets your own team and bundle prefix. |
 | `UITests` | UI tests, run with `-uiTesting` |
 | `Scripts` | Generate the icon, the symbol, the tones and the README images. Each file's first lines show how to run it. |
-| `docs` | README images, and [what AlarmKit does on a real phone](docs/alarmkit-findings.md) |
+| `docs` | README images, [what AlarmKit does on a real phone](docs/alarmkit-findings.md), and the [App Store listing](docs/app-store/listing.md) with its screenshots |
 
 ### Decisions worth knowing
 
