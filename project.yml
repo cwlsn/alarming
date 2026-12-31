@@ -25,6 +25,7 @@ targets:
         AppGroup: group.$(BUNDLE_PREFIX).alarming
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        ITSAppUsesNonExemptEncryption: false
         NSAlarmKitUsageDescription: Alarming rings at the times you set, even in Silent mode or a Focus.
         NSSupportsLiveActivities: true
         UIAppFonts: [ArbutusSlab-Regular.ttf]
